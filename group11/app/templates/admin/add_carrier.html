@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Carrier</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #eef3f8;
+    margin: 0;
+}
+.form-container {
+    width: 400px;
+    margin: 60px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.form-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+
+input, select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(45deg, #3498db, #5dade2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #2980b9;
+}
+
+.back-btn {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #3498db;
+    text-decoration: none;
+    font-size: 14px;
+}
+.back-btn:hover {
+    text-decoration: underline;
+}
+.alert {
+padding: 10px;
+margin-bottom: 10px;
+border-radius: 6px;
+}
+.alert-success {
+background: #d4edda;
+color: #155724;
+}
+.alert-danger {
+background: #f8d7da;
+color: #721c24;
+}
+</style>
+</head>
+<body>
+<div class="form-container">
+    {% with messages=get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category,message in messages %}
+            <div class="alert alert-{{category}}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <h2>Add Carrier</h2>
+    <form method="POST">
+        <select name="warehouse_id" required>
+            <option value="">Select Warehouse ID</option>
+            {% for warehouse in warehouses %}
+                <option value="{{ warehouse.id }}">
+                    {{ warehouse.id }} (Name: {{ warehouse.name }})
+                </option>
+            {% endfor %}
+        </select>
+        <input type="text" name="name" placeholder="Carrier Name" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <input type="text" name="phone" placeholder="Phone" pattern="[6-9][0-9]{9}" title="Phone number should be of 10 digits and start with 6-9" required>
+        <select name="service_type">
+            <option value="GROUND">GROUND</option>
+            <option value="EXPRESS">EXPRESS</option>
+            <option value="OVERNIGHT">OVERNIGHT</option>
+        </select>
+        <button type="submit">Add Carrier</button>
+    </form>
+    <a href="{{ url_for('admin.list_carriers') }}" class="back-btn">← Back</a>
+</div>
+</body>
+</html>
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<title>Add Carrier</title>
+<style>
+body{
+   font-family:'Segoe UI';
+   background:#f4f7f9;
+   display:flex;
+   justify-content:center;
+   padding:50px;
+}
+.form-container{
+   background:white;
+   padding:25px;
+   border-radius:10px;
+   width:400px;
+}
+input,select{
+   box-sizing: border-box;
+   width:100%;
+   padding:10px;
+   margin:10px 0;
+   border:1px solid #ddd;
+   border-radius:5px;
+}
+button{
+   width:100%;
+   padding:10px;
+   background:#007bff;
+   color:white;
+   border:none;
+   border-radius:5px;
+}
+a{
+   display:block;
+   margin-top:10px;
+   text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="form-container">
+<h2>Add Carrier</h2>
+<form method="POST">
+<input type="text" name="name" placeholder="Carrier Name" required>
+<input type="email" name="email" placeholder="Email" required>
+<input type="text" name="phone" placeholder="Phone" required>
+<select name="service_type">
+<option value="GROUND">GROUND</option>
+<option value="EXPRESS">EXPRESS</option>
+<option value="OVERNIGHT">OVERNIGHT</option>
+</select>
+<button>Add Carrier</button>
+</form>
+<a href="{{ url_for('admin.list_carriers') }}">Back</a>
+</div>
+</body>
+</html>
+ -->

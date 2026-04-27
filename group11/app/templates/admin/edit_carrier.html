@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Carrier</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #eef3f8;
+    margin: 0;
+}
+
+.form-container {
+    width: 400px;
+    margin: 60px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.form-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+.form-container label {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #555;
+    font-weight: 500;
+}
+
+.form-container input,
+.form-container select {
+    width: 100%;
+    box-sizing: border-box;
+    cursor: pointer;
+    padding: 12px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.form-container input:focus,
+.form-container select:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 6px rgba(52,152,219,0.3);
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+.checkbox-group input {
+    width: auto;
+    margin-right: 8px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(45deg, #3498db, #5dade2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+button:hover {
+    background: #2980b9;
+}
+
+.back-btn {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #3498db;
+    text-decoration: none;
+    font-size: 14px;
+}
+.back-btn:hover {
+    text-decoration: underline;
+}
+.alert {
+padding: 10px;
+margin-bottom: 10px;
+border-radius: 6px;
+}
+.alert-success {
+background: #d4edda;
+color: #155724;
+}
+.alert-danger {
+background: #f8d7da;
+color: #721c24;
+}
+</style>
+</head>
+<body>
+<div class="form-container">
+    {% with messages=get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category,message in messages %}
+            <div class="alert alert-{{category}}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <h2>Edit Carrier</h2>
+    <form method="POST">
+        <label>Carrier Name</label>
+        <input type="text" name="name" value="{{ carrier.name }}" placeholder="Carrier Name" required>
+        <label>Email</label>
+        <input type="email" name="email" value="{{ carrier.contact_email }}" placeholder="Email" required>
+        <label>Phone</label>
+        <input type="text" name="phone" value="{{ carrier.contact_phone }}" pattern="[6-9][0-9]{9}" title="Phone number should be of 10 digits and start with 6-9" placeholder="Phone" required>
+        <label>Service Type</label>
+        <select name="service_type">
+            <option value="GROUND" {% if carrier.service_type=='GROUND' %}selected{% endif %}>GROUND</option>
+            <option value="EXPRESS" {% if carrier.service_type=='EXPRESS' %}selected{% endif %}>EXPRESS</option>
+            <option value="OVERNIGHT" {% if carrier.service_type=='OVERNIGHT' %}selected{% endif %}>OVERNIGHT</option>
+        </select>
+        <div class="checkbox-group">
+            <input type="checkbox" name="is_active" {% if carrier.is_active %}checked{% endif %}>
+            <label style="margin: 0;">Active</label>
+        </div>
+        <button type="submit">Update Carrier</button>
+    </form>
+    <a href="{{ url_for('admin.list_carriers') }}" class="back-btn">← Back</a>
+</div>
+</body>
+</html>
+ -->

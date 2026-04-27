@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Warehouse</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #eef3f8;
+            margin: 0;
+        }
+        .form-container {
+            width: 400px;
+            margin: 60px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .form-container label {
+            display: block;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-container input,
+        .form-container select {
+            width: 100%;
+            box-sizing: border-box;
+            cursor: pointer;
+            padding: 12px;
+            margin-top: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        .form-container input:focus,
+        .form-container select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 6px rgba(52, 152, 219, 0.3);
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .checkbox-group input {
+            width: auto;
+            margin-right: 8px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #3498db, #5dade2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .back-btn {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+        .alert {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 10px;
+            color: #666;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Edit Warehouse</h2>
+        <form method="POST">
+            <label>Warehouse Name</label>
+            <input type="text" name="name" value="{{ warehouse.name }}" required>
+            <label>Operating Hours</label>
+            <div class="row">
+                <select id="open_time" name="open_time" required>
+                    <option value="">Open Time</option>
+                </select>
+                <select id="close_time" name="close_time" required>
+                    <option value="">Close Time</option>
+                </select>
+            </div>
+            <input type="hidden" name="operating_hours" id="operating_hours" >
+            <label>Address Line</label>
+            <input type="text" name="address" value="{{ warehouse.address_line }}" required>
+            <label>Country</label>
+            <select id="country" name="country" onchange="onCountryChange()" required>
+            </select>
+            <label>State</label>
+            <select id="state" name="state" onchange="onStateChange()" required>
+            </select>
+            <label>City</label>
+            <select id="city" name="city" required>
+            </select>
+            <label>Postal Code</label>
+            <input type="text" name="postal_code" pattern="[1-9][0-9]{5}" title="Postal code must have 6 digits and should not start with 0" value="{{ warehouse.postal_code }}" required>
+            <label>Capacity (kg)</label>
+            <input type="number" name="capacity" value="{{ warehouse.capacity_kg }}" required>
+            <div class="checkbox-group">
+                <input type="checkbox" name="active" {% if warehouse.is_active %}checked{% endif %}>
+                <label style="margin: 0;">Active</label>
+            </div>
+            
+            <button type="submit">Update Warehouse</button>
+            <a href="{{ url_for('admin.manage_warehouses') }}" class="back-link">← Back</a>
+        </form>
+    </div>
+    <script>
+        const selectedOpen = "{{ warehouse.open_time }}";
+
+const selectedClose = "{{ warehouse.close_time }}";
+
+function loadTime(selectEl, selectedValue) {
+
+    const times = [
+
+        "12:00 AM","01:00 AM","02:00 AM","03:00 AM","04:00 AM",
+
+        "05:00 AM","06:00 AM","07:00 AM","08:00 AM","09:00 AM",
+
+        "10:00 AM","11:00 AM","12:00 PM","01:00 PM","02:00 PM",
+
+        "03:00 PM","04:00 PM","05:00 PM","06:00 PM","07:00 PM",
+
+        "08:00 PM","09:00 PM","10:00 PM","11:00 PM"
+
+    ];
+
+    selectEl.innerHTML = '<option value="">-- Select Time --</option>';
+
+    times.forEach(t => {
+
+        let opt = document.createElement("option");
+
+        opt.value = t;
+
+        opt.textContent = t;
+
+        if (t === selectedValue) opt.selected = true;
+
+        selectEl.appendChild(opt);
+
+    });
+
+}
+
+loadTime(document.getElementById("open_time"), selectedOpen);
+
+loadTime(document.getElementById("close_time"), selectedClose);
+
+
+
+
+        function formatTime(h) {
+            let p = h >= 12 ? "PM" : "AM";
+            let d = h % 12 || 12;
+            return (d < 10 ? "0" : "") + d + ":00 " + p;
+        }
+        let open = document.getElementById("open_time");
+        let close = document.getElementById("close_time");
+        for (let i = 0; i < 24; i++) {
+            let t = formatTime(i);
+            open.innerHTML += `<option value="${t}">${t}</option>`;
+            close.innerHTML += `<option value="${t}">${t}</option>`;
+        }
+        let saved = "{{ warehouse.operating_hours }}";
+        if (saved) {
+            let parts = saved.split(" - ");
+            open.value = parts[0];
+            close.value = parts[1];
+        }
+        
+        const GEO_DATA = {
+            IN: {
+                name: "India", states: {
+                    AP: { name: "Andhra Pradesh", cities: ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Kurnool", "Rajahmundry", "Tirupati", "Kakinada", "Kadapa", "Anantapur"] },
+                    AR: { name: "Arunachal Pradesh", cities: ["Itanagar", "Naharlagun", "Pasighat", "Tezpur"] },
+                    AS: { name: "Assam", cities: ["Guwahati", "Dibrugarh", "Silchar", "Jorhat", "Nagaon", "Tinsukia", "Tezpur", "Bongaigaon"] },
+                    BR: { name: "Bihar", cities: ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Darbhanga", "Arrah", "Bihar Sharif", "Begusarai", "Katihar", "Munger"] },
+                    CG: { name: "Chhattisgarh", cities: ["Raipur", "Bhilai", "Bilaspur", "Korba", "Durg", "Rajnandgaon", "Jagdalpur", "Raigarh"] },
+                    DL: { name: "Delhi", cities: ["New Delhi", "Delhi", "Noida", "Dwarka", "Rohini", "Janakpuri", "Lajpat Nagar", "Saket", "Karol Bagh", "Connaught Place"] },
+                    GA: { name: "Goa", cities: ["Panaji", "Margao", "Vasco da Gama", "Mapusa", "Ponda", "Calangute", "Bicholim"] },
+                    GJ: { name: "Gujarat", cities: ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar", "Jamnagar", "Junagadh", "Gandhinagar", "Anand", "Navsari"] },
+                    HR: { name: "Haryana", cities: ["Faridabad", "Gurugram", "Panipat", "Ambala", "Yamunanagar", "Rohtak", "Hisar", "Karnal", "Sonipat", "Panchkula"] },
+                    HP: { name: "Himachal Pradesh", cities: ["Shimla", "Dharamsala", "Solan", "Mandi", "Kullu", "Baddi", "Nahan", "Palampur"] },
+                    JK: { name: "Jammu & Kashmir", cities: ["Srinagar", "Jammu", "Anantnag", "Sopore", "Baramulla", "Kathua", "Udhampur"] },
+                    JH: { name: "Jharkhand", cities: ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Deoghar", "Phusro", "Hazaribagh", "Giridih"] },
+                    KA: { name: "Karnataka", cities: ["Bengaluru", "Mysuru", "Hubli", "Mangaluru", "Belagavi", "Kalaburagi", "Ballari", "Vijayapura", "Shivamogga", "Tumakuru", "Udupi", "Hassan", "Davangere"] },
+                    KL: { name: "Kerala", cities: ["Thiruvananthapuram", "Kochi", "Kozhikode", "Kollam", "Thrissur", "Alappuzha", "Malappuram", "Kannur", "Palakkad", "Kottayam"] },
+                    MP: { name: "Madhya Pradesh", cities: ["Bhopal", "Indore", "Jabalpur", "Gwalior", "Ujjain", "Sagar", "Dewas", "Satna", "Ratlam", "Rewa"] },
+                    MH: { name: "Maharashtra", cities: ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad", "Solapur", "Kolhapur", "Amravati", "Navi Mumbai", "Vasai-Virar", "Malegaon", "Jalgaon", "Akola", "Latur"] },
+                    MN: { name: "Manipur", cities: ["Imphal", "Thoubal", "Kakching", "Churachandpur"] },
+                    ML: { name: "Meghalaya", cities: ["Shillong", "Tura", "Jowai", "Nongstoin"] },
+                    MZ: { name: "Mizoram", cities: ["Aizawl", "Lunglei", "Champhai"] },
+                    NL: { name: "Nagaland", cities: ["Kohima", "Dimapur", "Mokokchung"] },
+                    OD: { name: "Odisha", cities: ["Bhubaneswar", "Cuttack", "Rourkela", "Brahmapur", "Sambalpur", "Puri", "Balasore", "Bhadrak", "Baripada"] },
+                    PB: { name: "Punjab", cities: ["Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Bathinda", "Mohali", "Firozpur", "Pathankot", "Hoshiarpur", "Moga"] },
+                    RJ: { name: "Rajasthan", cities: ["Jaipur", "Jodhpur", "Kota", "Bikaner", "Ajmer", "Udaipur", "Bhilwara", "Alwar", "Bharatpur", "Sikar"] },
+                    SK: { name: "Sikkim", cities: ["Gangtok", "Namchi", "Gyalshing", "Mangan"] },
+                    TN: { name: "Tamil Nadu", cities: ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Vellore", "Erode", "Thoothukkudi", "Dindigul", "Ambattur", "Avadi"] },
+                    TS: { name: "Telangana", cities: ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Ramagundam", "Khammam", "Mahbubnagar", "Nalgonda", "Siddipet"] },
+                    TR: { name: "Tripura", cities: ["Agartala", "Udaipur", "Dharmagar", "Kailashahar"] },
+                    UP: { name: "Uttar Pradesh", cities: ["Lucknow", "Kanpur", "Ghaziabad", "Agra", "Meerut", "Varanasi", "Allahabad", "Bareilly", "Aligarh", "Moradabad", "Saharanpur", "Gorakhpur", "Firozabad", "Jhansi", "Mathura", "Faizabad", "Noida"] },
+                    UK: { name: "Uttarakhand", cities: ["Dehradun", "Haridwar", "Roorkee", "Haldwani", "Rudrapur", "Kashipur", "Rishikesh", "Nainital"] },
+                    WB: { name: "West Bengal", cities: ["Kolkata", "Asansol", "Siliguri", "Durgapur", "Bardhaman", "Malda", "Baharampur", "Habra", "Kharagpur", "Shantipur", "Darjeeling"] },
+                    CH: { name: "Chandigarh", cities: ["Chandigarh"] },
+                    PY: { name: "Puducherry", cities: ["Pondicherry", "Karaikal", "Yanam", "Mahe"] },
+                    AN: { name: "Andaman & Nicobar", cities: ["Port Blair", "Diglipur", "Car Nicobar"] },
+                    DN: { name: "Dadra & Nagar Haveli", cities: ["Silvassa", "Amli", "Naroli"] },
+                    DD: { name: "Daman & Diu", cities: ["Daman", "Diu"] },
+                    LA: { name: "Ladakh", cities: ["Leh", "Kargil"] },
+                    LD: { name: "Lakshadweep", cities: ["Kavaratti", "Agatti", "Amini"] },
+                }
+            },
+            US: {
+                name: "United States", states: {
+                    CA: { name: "California", cities: ["Los Angeles", "San Francisco", "San Diego", "San Jose", "Sacramento", "Fresno", "Oakland", "Bakersfield", "Anaheim", "Long Beach"] },
+                    TX: { name: "Texas", cities: ["Houston", "Dallas", "San Antonio", "Austin", "Fort Worth", "El Paso", "Arlington", "Corpus Christi", "Plano", "Laredo"] },
+                    NY: { name: "New York", cities: ["New York City", "Buffalo", "Rochester", "Yonkers", "Syracuse", "Albany", "New Rochelle", "Mount Vernon", "Schenectady", "Utica"] },
+                    FL: { name: "Florida", cities: ["Jacksonville", "Miami", "Tampa", "Orlando", "St. Petersburg", "Hialeah", "Tallahassee", "Fort Lauderdale", "Cape Coral", "Pembroke Pines"] },
+                    IL: { name: "Illinois", cities: ["Chicago", "Aurora", "Naperville", "Joliet", "Rockford", "Springfield", "Elgin", "Peoria", "Champaign", "Waukegan"] },
+                    WA: { name: "Washington", cities: ["Seattle", "Spokane", "Tacoma", "Vancouver", "Bellevue", "Kirkland", "Renton", "Redmond", "Everett", "Bellingham"] },
+                    GA: { name: "Georgia", cities: ["Atlanta", "Augusta", "Columbus", "Macon", "Savannah", "Athens", "Sandy Springs", "Roswell"] },
+                    AZ: { name: "Arizona", cities: ["Phoenix", "Tucson", "Mesa", "Chandler", "Scottsdale", "Gilbert", "Glendale", "Peoria", "Tempe", "Surprise"] },
+                }
+            },
+            GB: {
+                name: "United Kingdom", states: {
+                    ENG: { name: "England", cities: ["London", "Birmingham", "Leeds", "Sheffield", "Bradford", "Liverpool", "Bristol", "Manchester", "Leicester", "Coventry", "Nottingham", "Newcastle", "Southampton", "Reading", "Brighton"] },
+                    SCT: { name: "Scotland", cities: ["Glasgow", "Edinburgh", "Aberdeen", "Dundee", "Inverness", "Stirling", "Perth", "Paisley"] },
+                    WLS: { name: "Wales", cities: ["Cardiff", "Swansea", "Newport", "Wrexham", "Barry", "Neath", "Bridgend"] },
+                    NIR: { name: "Northern Ireland", cities: ["Belfast", "Derry", "Lisburn", "Newtownabbey", "Bangor", "Castlereagh"] },
+                }
+            },
+            CA: {
+                name: "Canada", states: {
+                    ON: { name: "Ontario", cities: ["Toronto", "Ottawa", "Mississauga", "Hamilton", "Brampton", "London", "Markham", "Vaughan", "Kitchener", "Windsor"] },
+                    BC: { name: "British Columbia", cities: ["Vancouver", "Surrey", "Burnaby", "Richmond", "Abbotsford", "Coquitlam", "Kelowna", "Langley"] },
+                    QC: { name: "Quebec", cities: ["Montreal", "Quebec City", "Laval", "Gatineau", "Longueuil", "Sherbrooke", "Saguenay", "Lévis", "Trois-Rivières"] },
+                    AB: { name: "Alberta", cities: ["Calgary", "Edmonton", "Red Deer", "Lethbridge", "St. Albert", "Medicine Hat", "Grande Prairie", "Airdrie"] },
+                }
+            },
+            AU: {
+                name: "Australia", states: {
+                    NSW: { name: "New South Wales", cities: ["Sydney", "Newcastle", "Wollongong", "Central Coast", "Maitland", "Coffs Harbour", "Wagga Wagga", "Albury"] },
+                    VIC: { name: "Victoria", cities: ["Melbourne", "Geelong", "Ballarat", "Bendigo", "Shepparton", "Melton", "Mildura", "Wodonga"] },
+                    QLD: { name: "Queensland", cities: ["Brisbane", "Gold Coast", "Sunshine Coast", "Townsville", "Cairns", "Toowoomba", "Mackay", "Rockhampton"] },
+                    WA: { name: "Western Australia", cities: ["Perth", "Mandurah", "Bunbury", "Geraldton", "Kalgoorlie", "Joondalup", "Fremantle"] },
+                    SA: { name: "South Australia", cities: ["Adelaide", "Mount Gambier", "Whyalla", "Murray Bridge", "Port Augusta"] },
+                    TAS: { name: "Tasmania", cities: ["Hobart", "Launceston", "Devonport", "Burnie"] },
+                    ACT: { name: "Australian Capital Territory", cities: ["Canberra", "Belconnen", "Tuggeranong", "Gungahlin"] },
+                    NT: { name: "Northern Territory", cities: ["Darwin", "Alice Springs", "Palmerston", "Katherine"] },
+                }
+            },
+            AE: {
+                name: "UAE", states: {
+                    DU: { name: "Dubai", cities: ["Dubai", "Deira", "Bur Dubai", "Jumeirah", "Al Quoz", "Business Bay", "Downtown Dubai", "Marina", "JLT", "Palm Jumeirah"] },
+                    AB: { name: "Abu Dhabi", cities: ["Abu Dhabi", "Al Ain", "Al Dhafra", "Khalifa City", "Masdar City", "Mussafah"] },
+                    SH: { name: "Sharjah", cities: ["Sharjah City", "Khor Fakkan", "Kalba", "Dhaid"] },
+                    AJ: { name: "Ajman", cities: ["Ajman City", "Masfut", "Manama"] },
+                    RK: { name: "Ras Al Khaimah", cities: ["Ras Al Khaimah City", "Al Jazirah Al Hamra", "Khuzam"] },
+                }
+            },
+            SG: { name: "Singapore", states: { SG: { name: "Singapore", cities: ["Singapore", "Jurong", "Woodlands", "Tampines", "Bedok", "Ang Mo Kio", "Clementi"] } } },
+            DE: {
+                name: "Germany", states: {
+                    BY: { name: "Bavaria", cities: ["Munich", "Nuremberg", "Augsburg", "Regensburg", "Ingolstadt", "Würzburg", "Erlangen", "Bamberg"] },
+                    NW: { name: "North Rhine-Westphalia", cities: ["Cologne", "Düsseldorf", "Dortmund", "Essen", "Duisburg", "Bochum", "Wuppertal", "Bonn", "Bielefeld", "Münster"] },
+                    BW: { name: "Baden-Württemberg", cities: ["Stuttgart", "Mannheim", "Karlsruhe", "Freiburg", "Heidelberg", "Heilbronn", "Ulm", "Pforzheim"] },
+                    BE: { name: "Berlin", cities: ["Berlin", "Mitte", "Charlottenburg", "Prenzlauer Berg", "Kreuzberg", "Schöneberg", "Friedrichshain"] },
+                }
+            },
+        };
+        const countryEl = document.getElementById("country");
+        const stateEl = document.getElementById("state");
+        const cityEl = document.getElementById("city");
+        const selectedCountry = "{{ warehouse.country }}";
+        const selectedState = "{{ warehouse.state }}";
+        const selectedCity = "{{ warehouse.city }}";
+     
+        function loadCountries() {
+            countryEl.innerHTML = '<option value="">-- Select Country --</option>';
+            for (let code in GEO_DATA) {
+                const opt = document.createElement("option");
+                opt.value = GEO_DATA[code].name;
+                opt.textContent = GEO_DATA[code].name;
+                if (GEO_DATA[code].name === selectedCountry) opt.selected = true;
+                countryEl.appendChild(opt);
+            }
+        }
+        
+        function onCountryChange() {
+            stateEl.innerHTML = '';
+            cityEl.innerHTML = '';
+            const country = Object.values(GEO_DATA)
+                .find(c => c.name === countryEl.value);
+            if (!country) return;
+            for (let code in country.states) {
+                const opt = document.createElement("option");
+                opt.value = country.states[code].name;
+                opt.textContent = country.states[code].name;
+                if (opt.value === selectedState) opt.selected = true;
+                stateEl.appendChild(opt);
+            }
+            onStateChange();
+        }
+       
+        function onStateChange() {
+            cityEl.innerHTML = '';
+            const country = Object.values(GEO_DATA)
+                .find(c => c.name === countryEl.value);
+            if (!country) return;
+            const state = Object.values(country.states)
+                .find(s => s.name === stateEl.value);
+            if (!state) return;
+            state.cities.forEach(city => {
+                const opt = document.createElement("option");
+                opt.value = city;
+                opt.textContent = city;
+                if (city === selectedCity) opt.selected = true;
+                cityEl.appendChild(opt);
+            });
+        }
+        document.querySelector("form").onsubmit = function (e) {
+            let o = open.value;
+            let c = close.value;
+            if (!o || !c || o === c) {
+                alert("Select valid operating hours");
+                e.preventDefault();
+                return;
+            }
+            document.getElementById("operating_hours").value = o + " - " + c;
+        };
+     
+        loadCountries();
+        onCountryChange();
+        
+    </script>
+</body>
+</html>
+
+<!-- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Warehouse</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #eef3f8;
+    margin: 0;
+}
+.form-container {
+    width: 400px;
+    margin: 60px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.form-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+.form-container label {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #555;
+    font-weight: 500;
+}
+.form-container input,
+.form-container select {
+    width: 100%;
+    box-sizing: border-box;
+    cursor: pointer;
+    padding: 12px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+.form-container input:focus,
+.form-container select:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 6px rgba(52,152,219,0.3);
+}
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+.checkbox-group input {
+    width: auto;
+    margin-right: 8px;
+}
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(45deg, #3498db, #5dade2);
+    color: white;
+    border: none; 
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+button:hover {
+    background: #2980b9;
+}
+.back-btn {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #3498db;
+    text-decoration: none;
+    font-size: 14px;
+}
+.back-btn:hover {
+    text-decoration: underline;
+}
+.alert {
+padding: 10px;
+margin-bottom: 10px;
+border-radius: 6px;
+}
+.alert-success {
+background: #d4edda;
+color: #155724;
+}
+.alert-danger {
+background: #f8d7da;
+color: #721c24;
+}
+</style>
+</head>
+<body>
+<div class="form-container">
+    {% with messages=get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category,message in messages %}
+            <div class="alert alert-{{category}}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <h2>Edit Warehouse</h2>
+    <form method="POST">
+        <label>Warehouse Name</label>
+        <input type="text" name="name"
+        value="{{ warehouse.name }}"
+        placeholder="Warehouse Name" required>
+        <div style="margin-bottom:15px;">
+            <label style="font-weight:600;">Operating Hours</label>
+            <div style="display:flex; gap:10px; margin-top:5px;">
+                <select id="open_time" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                    <option value="">Open Time</option>
+                </select>
+                <select id="close_time" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                    <option value="">Close Time</option>
+                </select>
+            </div>
+        </div>
+        <input type="hidden" name="operating_hours" id="operating_hours" required>
+        <script>
+        function f(h){
+            let p=h>=12?"PM":"AM";
+            let d=h%12||12;
+            return (d<10?"0":"")+d+":00 "+p;
+        }
+        let o=document.getElementById("open_time");
+        let c=document.getElementById("close_time");
+        for(let i=0;i<24;i++){
+            let t=f(i);
+            o.innerHTML+=`<option value="${t}">${t}</option>`;
+            c.innerHTML+=`<option value="${t}">${t}</option>`;
+        }
+        //  Pre-fill values (IMPORTANT)
+        let existing = "{{ warehouse.operating_hours }}";  
+        if(existing){
+            let parts = existing.split(" - ");
+            if(parts.length === 2){
+                o.value = parts[0];
+                c.value = parts[1];
+            }
+        }
+        document.querySelector("form").onsubmit=function(e){
+            let open=o.value, close=c.value;
+            if(!open||!close||open===close){
+                alert("Select valid operating hours");
+                e.preventDefault();
+                return;
+            }
+            document.getElementById("operating_hours").value = open+" - "+close;
+        }
+        </script>
+        <label>Address Line</label>
+        <input type="text" name="address"
+        value="{{ warehouse.address_line }}"
+        placeholder="Address Line" required>
+        <label>City</label>
+        <input type="text" name="city"
+        value="{{ warehouse.city }}"
+        placeholder="City" required>
+        <label>State</label>
+        <input type="text" name="state"
+        value="{{ warehouse.state }}"
+        placeholder="State" required>
+        <label>Pincode</label>
+        <input type="text" name="pincode"
+        value="{{ warehouse.postal_code }}"
+        placeholder="Pincode" pattern="[1-9][0-9]{5}" title="Pincode must have 6 digits and should not start with 0" required>
+        <label>Capacity</label>
+        <input type="number" name="capacity"
+        value="{{ warehouse.capacity_kg }}"
+        placeholder="Capacity (kg)" min="1" required>
+        <div class="checkbox-group">
+            <input type="checkbox" name="is_active"
+            {% if warehouse.is_active %}checked{% endif %}>
+            <label style="margin: 0;">Active</label>
+        </div>
+        <button type="submit">Update Warehouse</button>
+        <a href="{{ url_for('admin.manage_warehouses') }}" class="back-btn">
+            ← Back
+        </a>
+    </form>
+</div>
+</body>
+</html> -->

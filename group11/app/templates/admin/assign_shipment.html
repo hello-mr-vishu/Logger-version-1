@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>/* ═══════════════════════════════════════════════════════════════════════════
+    LogiFlow — Assign Shipment Page
+    Theme: Industrial precision — dark steel base, amber accent, mono type
+    Font pairing: Barlow Condensed (headings) + IBM Plex Sans (body)
+  ═══════════════════════════════════════════════════════════════════════════ */
+  
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  
+  /* ── Tokens ──────────────────────────────────────────────────────────────── */
+  :root {
+   --bg:          #0d0f12;
+   --bg2:         #131720;
+   --surface:     #181d27;
+   --surface2:    #1e2535;
+   --border:      #242d3e;
+   --border-hi:   #2e3d55;
+   --amber:       #f5a623;
+   --amber-dim:   rgba(245,166,35,.12);
+   --amber-glow:  rgba(245,166,35,.06);
+   --blue:        #3d9be9;
+   --blue-dim:    rgba(61,155,233,.12);
+   --green:       #27c97a;
+   --green-dim:   rgba(39,201,122,.12);
+   --red:         #e95151;
+   --red-dim:     rgba(233,81,81,.12);
+   --text:        #dde3ee;
+   --text-dim:    #7b8da6;
+   --text-faint:  #3d4f68;
+   --radius:      8px;
+   --radius-lg:   12px;
+   --f-head:      'Barlow Condensed', sans-serif;
+   --f-body:      'IBM Plex Sans', sans-serif;
+   --f-mono:      'IBM Plex Mono', monospace;
+   --ease:        cubic-bezier(.4, 0, .2, 1);
+   --t:           180ms;
+  }
+  
+  /* ── Reset ───────────────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  
+  body {
+   background: var(--bg);
+   color: var(--text);
+   font-family: var(--f-body);
+   font-size: 14px;
+   line-height: 1.6;
+   min-height: 100vh;
+   -webkit-font-smoothing: antialiased;
+  }
+  
+  /* Subtle grid texture on body */
+  body::before {
+   content: '';
+   position: fixed;
+   inset: 0;
+   background-image:
+     linear-gradient(var(--border) 1px, transparent 1px),
+     linear-gradient(90deg, var(--border) 1px, transparent 1px);
+   background-size: 40px 40px;
+   opacity: .18;
+   pointer-events: none;
+   z-index: 0;
+  }
+  
+  /* ── Page scaffold ───────────────────────────────────────────────────────── */
+  .page {
+   position: relative;
+   z-index: 1;
+   display: grid;
+   grid-template-rows: auto 1fr;
+   min-height: 100vh;
+  }
+  
+  /* ── Top bar ─────────────────────────────────────────────────────────────── */
+  .topbar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding: 0 28px;
+   height: 56px;
+   background: var(--surface);
+   border-bottom: 1px solid var(--border);
+   position: sticky;
+   top: 0;
+   z-index: 100;
+   backdrop-filter: blur(8px);
+  }
+  
+  .topbar-brand {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+  }
+  
+  .topbar-brand .logo-mark {
+   width: 28px;
+   height: 28px;
+   background: var(--amber);
+   border-radius: 6px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-family: var(--f-head);
+   font-size: 14px;
+   font-weight: 800;
+   color: #000;
+   letter-spacing: -.02em;
+  }
+  
+  .topbar-brand .brand-name {
+   font-family: var(--f-head);
+   font-size: 18px;
+   font-weight: 700;
+   letter-spacing: .04em;
+   color: var(--text);
+  }
+  
+  .topbar-brand .brand-sub {
+   font-family: var(--f-mono);
+   font-size: 10px;
+   color: var(--amber);
+   letter-spacing: .08em;
+   text-transform: uppercase;
+  }
+  
+  .topbar-right {
+   display: flex;
+   align-items: center;
+   gap: 16px;
+  }
+  
+  .staff-chip {
+   display: flex;
+   align-items: center;
+   gap: 7px;
+   background: var(--surface2);
+   border: 1px solid var(--border-hi);
+   border-radius: 20px;
+   padding: 4px 12px 4px 6px;
+   font-size: 12px;
+   color: var(--text-dim);
+  }
+  
+  .staff-chip .avatar {
+   width: 22px;
+   height: 22px;
+   border-radius: 50%;
+   background: var(--amber-dim);
+   border: 1px solid var(--amber);
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 10px;
+   font-weight: 700;
+   color: var(--amber);
+   font-family: var(--f-head);
+  }
+  
+  .poll-indicator {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   font-family: var(--f-mono);
+   font-size: 10px;
+   color: var(--text-faint);
+   letter-spacing: .04em;
+  }
+  
+  .poll-dot {
+   width: 7px;
+   height: 7px;
+   border-radius: 50%;
+   background: var(--green);
+   animation: pulse-dot 2s ease infinite;
+  }
+  
+  @keyframes pulse-dot {
+   0%, 100% { opacity: 1; transform: scale(1); }
+   50%       { opacity: .4; transform: scale(.7); }
+  }
+  
+  .btn-logout {
+   font-family: var(--f-mono);
+   font-size: 11px;
+   color: var(--text-faint);
+   background: none;
+   border: 1px solid var(--border);
+   border-radius: 6px;
+   padding: 5px 12px;
+   cursor: pointer;
+   letter-spacing: .04em;
+   transition: all var(--t) var(--ease);
+   text-decoration: none;
+  }
+  
+  .btn-logout:hover {
+   border-color: var(--red);
+   color: var(--red);
+  }
+  
+  /* ── Main layout ─────────────────────────────────────────────────────────── */
+  .main {
+   display: grid;
+   grid-template-columns: 1fr 380px;
+   gap: 0;
+   height: calc(100vh - 56px);
+   overflow: hidden;
+  }
+  
+  /* ── Section header strip ────────────────────────────────────────────────── */
+  .section-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding: 16px 24px 14px;
+   border-bottom: 1px solid var(--border);
+   background: var(--bg2);
+   flex-shrink: 0;
+  }
+  
+  .section-head h2 {
+   font-family: var(--f-head);
+   font-size: 18px;
+   font-weight: 700;
+   letter-spacing: .04em;
+   text-transform: uppercase;
+  }
+  
+  .count-tag {
+   font-family: var(--f-mono);
+   font-size: 11px;
+   padding: 2px 10px;
+   background: var(--amber-dim);
+   border: 1px solid rgba(245,166,35,.3);
+   border-radius: 20px;
+   color: var(--amber);
+  }
+  
+  .count-tag.zero { background: var(--surface2); border-color: var(--border); color: var(--text-faint); }
+  
+  /* ── Left column: shipment table ─────────────────────────────────────────── */
+  .col-list {
+   display: flex;
+   flex-direction: column;
+   border-right: 1px solid var(--border);
+   overflow: hidden;
+  }
+  
+  .table-wrap {
+   overflow-y: auto;
+   flex: 1;
+  }
+  
+  .table-wrap::-webkit-scrollbar { width: 4px; }
+  .table-wrap::-webkit-scrollbar-track { background: transparent; }
+  .table-wrap::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 2px; }
+  
+  table {
+   width: 100%;
+   border-collapse: collapse;
+  }
+  
+  thead {
+   position: sticky;
+   top: 0;
+   z-index: 10;
+  }
+  
+  thead th {
+   background: var(--surface);
+   padding: 11px 16px;
+   text-align: left;
+   font-family: var(--f-mono);
+   font-size: 10px;
+   font-weight: 500;
+   letter-spacing: .08em;
+   text-transform: uppercase;
+   color: var(--text-faint);
+   border-bottom: 1px solid var(--border);
+   white-space: nowrap;
+  }
+  
+  thead th:first-child { width: 36px; padding-left: 20px; }
+  
+  tbody tr {
+   border-bottom: 1px solid var(--border);
+   cursor: pointer;
+   transition: background var(--t) var(--ease);
+   animation: fadeRow .3s var(--ease) both;
+  }
+  
+  @keyframes fadeRow {
+   from { opacity: 0; transform: translateY(-4px); }
+   to   { opacity: 1; transform: translateY(0); }
+  }
+  
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,.025); }
+  tbody tr.selected {
+   background: var(--amber-glow);
+   box-shadow: inset 3px 0 0 var(--amber);
+  }
+  
+  tbody tr.row-new {
+   animation: rowFlash 2.5s var(--ease) both;
+  }
+  @keyframes rowFlash {
+   0%   { background: rgba(39,201,122,.18); }
+   100% { background: transparent; }
+  }
+  
+  tbody td {
+   padding: 12px 16px;
+   vertical-align: middle;
+  }
+  
+  tbody td:first-child { padding-left: 20px; }
+  
+  .radio-cell input[type=radio] {
+   width: 15px;
+   height: 15px;
+   accent-color: var(--amber);
+   cursor: pointer;
+  }
+  
+  .tracking-cell {
+   display: flex;
+   flex-direction: column;
+   gap: 3px;
+  }
+  
+  .tracking-num {
+   font-family: var(--f-mono);
+   font-size: 11px;
+   font-weight: 500;
+   color: var(--text);
+   letter-spacing: .04em;
+  }
+  
+  .fedex-tag {
+   display: inline-block;
+   font-family: var(--f-mono);
+   font-size: 9px;
+   font-weight: 500;
+   padding: 1px 5px;
+   border-radius: 3px;
+   background: rgba(61,155,233,.15);
+   border: 1px solid rgba(61,155,233,.3);
+   color: var(--blue);
+   letter-spacing: .04em;
+  }
+  
+  .customer-cell .name {
+   font-size: 13px;
+   font-weight: 500;
+  }
+  
+  .customer-cell .email {
+   font-size: 11px;
+   color: var(--text-dim);
+   font-family: var(--f-mono);
+  }
+  
+  .weight-cell {
+   font-family: var(--f-mono);
+   font-size: 12px;
+   white-space: nowrap;
+  }
+  
+  .route-cell {
+   font-size: 12px;
+   color: var(--text-dim);
+   white-space: nowrap;
+  }
+  
+  .route-cell .arrow {
+   color: var(--text-faint);
+   margin: 0 4px;
+  }
+  
+  .cat-pill {
+   display: inline-block;
+   font-family: var(--f-mono);
+   font-size: 9px;
+   font-weight: 500;
+   letter-spacing: .05em;
+   padding: 2px 8px;
+   border-radius: 3px;
+   text-transform: uppercase;
+  }
+  
+  .cat-DOCUMENTS  { background: var(--blue-dim);  border:1px solid rgba(61,155,233,.25);  color: var(--blue); }
+  .cat-ELECTRONICS{ background: var(--amber-dim); border:1px solid rgba(245,166,35,.25);  color: var(--amber); }
+  .cat-FRAGILE    { background: var(--red-dim);   border:1px solid rgba(233,81,81,.25);   color: var(--red); }
+  .cat-GENERAL    { background: var(--surface2);  border:1px solid var(--border-hi);      color: var(--text-dim); }
+  
+  .date-cell {
+   font-family: var(--f-mono);
+   font-size: 11px;
+   color: var(--text-dim);
+   white-space: nowrap;
+  }
+  
+  /* ── Empty / loading states ──────────────────────────────────────────────── */
+  .state-row td {
+   text-align: center;
+   padding: 60px 24px !important;
+   color: var(--text-faint);
+   font-size: 13px;
+  }
+  
+  .state-icon {
+   font-size: 32px;
+   display: block;
+   margin-bottom: 10px;
+  }
+  
+  .spinner-ring {
+   display: inline-block;
+   width: 24px;
+   height: 24px;
+   border: 2px solid var(--border-hi);
+   border-top-color: var(--amber);
+   border-radius: 50%;
+   animation: spin .75s linear infinite;
+   margin-bottom: 10px;
+  }
+  
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  /* ── Pagination bar ──────────────────────────────────────────────────────── */
+  .pagination-bar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding: 10px 20px;
+   border-top: 1px solid var(--border);
+   background: var(--bg2);
+   flex-shrink: 0;
+  }
+  
+  .page-info {
+   font-family: var(--f-mono);
+   font-size: 11px;
+   color: var(--text-faint);
+  }
+  
+  .page-btns {
+   display: flex;
+   gap: 6px;
+  }
+  
+  .page-btn {
+   font-family: var(--f-mono);
+   font-size: 11px;
+   padding: 4px 12px;
+   border: 1px solid var(--border);
+   border-radius: 5px;
+   background: transparent;
+   color: var(--text-dim);
+   cursor: pointer;
+   transition: all var(--t) var(--ease);
+  }
+  
+  .page-btn:hover:not(:disabled) {
+   border-color: var(--amber);
+   color: var(--amber);
+  }
+  
+  .page-btn:disabled {
+   opacity: .3;
+   cursor: not-allowed;
+  }
+  
+  /* ── Right column: assignment panel ──────────────────────────────────────── */
+  .col-assign {
+   display: flex;
+   flex-direction: column;
+   overflow-y: auto;
+   background: var(--bg2);
+  }
+  
+  .col-assign::-webkit-scrollbar { width: 4px; }
+  .col-assign::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  
+  /* ── Selected shipment card ──────────────────────────────────────────────── */
+  .selected-card {
+   margin: 20px 20px 0;
+   border: 1px solid var(--border-hi);
+   border-radius: var(--radius-lg);
+   background: var(--surface);
+   overflow: hidden;
+   transition: all var(--t) var(--ease);
+  }
+  
+  .selected-card.empty {
+   border-style: dashed;
+   border-color: var(--border);
+   background: transparent;
+  }
+  
+  .selected-card-head {
+   padding: 12px 16px;
+   background: var(--surface2);
+   border-bottom: 1px solid var(--border);
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+  }
+  
+  .selected-card-head .label {
+   font-family: var(--f-mono);
+   font-size: 10px;
+   letter-spacing: .08em;
+   text-transform: uppercase;
+   color: var(--text-faint);
+  }
+  
+  .selected-card-head .tracking-big {
+   font-family: var(--f-mono);
+   font-size: 13px;
+   font-weight: 500;
+   color: var(--amber);
+   letter-spacing: .06em;
+  }
+  
+  .selected-card-body {
+   padding: 14px 16px;
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 10px;
+  }
+  
+  .info-item .key {
+   font-family: var(--f-mono);
+   font-size: 9px;
+   letter-spacing: .08em;
+   text-transform: uppercase;
+   color: var(--text-faint);
+   margin-bottom: 2px;
+  }
+  
+  .info-item .val {
+   font-size: 13px;
+   font-weight: 500;
+   color: var(--text);
+  }
+  
+  .empty-hint {
+   padding: 32px 20px;
+   text-align: center;
+   color: var(--text-faint);
+   font-size: 13px;
+   line-height: 1.8;
+  }
+  
+  .empty-hint .hint-icon {
+   font-size: 28px;
+   display: block;
+   margin-bottom: 8px;
+   opacity: .5;
+  }
+  
+  /* ── Assign form ─────────────────────────────────────────────────────────── */
+  .assign-form {
+   padding: 20px;
+   display: flex;
+   flex-direction: column;
+   gap: 16px;
+   flex: 1;
+  }
+  
+  .field-group {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+  }
+  
+  .field-label {
+   font-family: var(--f-mono);
+   font-size: 10px;
+   letter-spacing: .08em;
+   text-transform: uppercase;
+   color: var(--text-faint);
+   display: flex;
+   align-items: center;
+   gap: 5px;
+  }
+  
+  .field-label .req { color: var(--amber); }
+  
+  select {
+   appearance: none;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   border-radius: var(--radius);
+   color: var(--text);
+   font-family: var(--f-body);
+   font-size: 13px;
+   padding: 10px 38px 10px 13px;
+   outline: none;
+   width: 100%;
+   cursor: pointer;
+   transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8da6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+   background-repeat: no-repeat;
+   background-position: right 12px center;
+  }
+  
+  select:focus {
+   border-color: var(--amber);
+   box-shadow: 0 0 0 3px rgba(245,166,35,.12);
+  }
+  
+  select:disabled {
+   opacity: .38;
+   cursor: not-allowed;
+  }
+  
+  select option { background: #1a2232; }
+  
+  .field-err {
+   font-family: var(--f-mono);
+   font-size: 10px;
+   color: var(--red);
+   display: none;
+  }
+  
+  .field-err.show { display: block; }
+  
+  /* ── Capacity bar ────────────────────────────────────────────────────────── */
+  .capacity-wrap {
+   background: var(--surface);
+   border: 1px solid var(--border);
+   border-radius: var(--radius);
+   padding: 12px 14px;
+   display: none;
+   animation: fadeIn .2s var(--ease);
+  }
+  
+  .capacity-wrap.show { display: block; }
+  
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  
+  .cap-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   margin-bottom: 8px;
+  }
+  
+  .cap-label {
+   font-family: var(--f-mono);
+   font-size: 10px;
+   letter-spacing: .06em;
+   text-transform: uppercase;
+   color: var(--text-faint);
+  }
+  
+  .cap-value {
+   font-family: var(--f-mono);
+   font-size: 11px;
+   font-weight: 500;
+   color: var(--text);
+  }
+  
+  .cap-value.over { color: var(--red); }
+  
+  .cap-track {
+   height: 6px;
+   background: var(--surface2);
+   border-radius: 3px;
+   overflow: hidden;
+   margin-bottom: 6px;
+  }
+  
+  .cap-fill {
+   height: 100%;
+   border-radius: 3px;
+   transition: width .4s var(--ease), background .3s;
+   background: var(--green);
+  }
+  
+  .cap-fill.warn   { background: var(--amber); }
+  .cap-fill.danger { background: var(--red); }
+  
+  .cap-segments {
+   display: flex;
+   justify-content: space-between;
+   font-family: var(--f-mono);
+   font-size: 9px;
+   color: var(--text-faint);
+  }
+  
+  .cap-segments .new-load { color: var(--amber); }
+  
+  /* ── Vehicle info chips ──────────────────────────────────────────────────── */
+  .vehicle-chips {
+   display: flex;
+   gap: 8px;
+   flex-wrap: wrap;
+   margin-top: 4px;
+  }
+  
+  .v-chip {
+   display: flex;
+   align-items: center;
+   gap: 5px;
+   font-family: var(--f-mono);
+   font-size: 10px;
+   padding: 3px 8px;
+   border-radius: 4px;
+   background: var(--surface2);
+   border: 1px solid var(--border-hi);
+   color: var(--text-dim);
+  }
+  
+  /* ── Divider ─────────────────────────────────────────────────────────────── */
+  .divider {
+   height: 1px;
+   background: var(--border);
+   margin: 4px 0;
+  }
+  
+  /* ── Submit button ───────────────────────────────────────────────────────── */
+  .btn-assign {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 10px;
+   width: 100%;
+   padding: 14px;
+   background: var(--amber);
+   border: none;
+   border-radius: var(--radius);
+   color: #000;
+   font-family: var(--f-head);
+   font-size: 16px;
+   font-weight: 700;
+   letter-spacing: .06em;
+   text-transform: uppercase;
+   cursor: pointer;
+   transition: all var(--t) var(--ease);
+   position: relative;
+   overflow: hidden;
+  }
+  
+  .btn-assign::before {
+   content: '';
+   position: absolute;
+   inset: 0;
+   background: rgba(255,255,255,.15);
+   transform: scaleX(0);
+   transform-origin: left;
+   transition: transform .3s var(--ease);
+  }
+  
+  .btn-assign:hover::before { transform: scaleX(1); }
+  .btn-assign:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(245,166,35,.25); }
+  .btn-assign:active { transform: translateY(0); }
+  
+  .btn-assign:disabled {
+   background: var(--surface2);
+   color: var(--text-faint);
+   cursor: not-allowed;
+   transform: none;
+   box-shadow: none;
+  }
+  
+  .btn-assign:disabled::before { display: none; }
+  
+  .btn-spinner {
+   width: 16px;
+   height: 16px;
+   border: 2px solid rgba(0,0,0,.2);
+   border-top-color: #000;
+   border-radius: 50%;
+   animation: spin .7s linear infinite;
+   display: none;
+  }
+  
+  /* ── Toast notifications ─────────────────────────────────────────────────── */
+  .toast-container {
+   position: fixed;
+   bottom: 24px;
+   right: 24px;
+   z-index: 1000;
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   pointer-events: none;
+  }
+  
+  .toast {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   padding: 12px 18px;
+   border-radius: var(--radius);
+   font-size: 13px;
+   font-weight: 500;
+   pointer-events: all;
+   animation: toastIn .25s var(--ease) both;
+   min-width: 280px;
+   max-width: 400px;
+  }
+  
+  @keyframes toastIn {
+   from { opacity: 0; transform: translateX(20px); }
+   to   { opacity: 1; transform: translateX(0); }
+  }
+  
+  @keyframes toastOut {
+   from { opacity: 1; transform: translateX(0); }
+   to   { opacity: 0; transform: translateX(20px); }
+  }
+  
+  .toast.success {
+   background: var(--green-dim);
+   border: 1px solid rgba(39,201,122,.3);
+   color: var(--green);
+  }
+  
+  .toast.error {
+   background: var(--red-dim);
+   border: 1px solid rgba(233,81,81,.3);
+   color: var(--red);
+  }
+  
+  .toast.info {
+   background: var(--blue-dim);
+   border: 1px solid rgba(61,155,233,.3);
+   color: var(--blue);
+  }
+  
+  .toast-icon { font-size: 16px; flex-shrink: 0; }
+  .toast-msg  { flex: 1; }
+  
+  /* ── Responsive ──────────────────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+   .main {
+     grid-template-columns: 1fr;
+     grid-template-rows: auto auto;
+     height: auto;
+     overflow: visible;
+   }
+  
+   .col-list {
+     border-right: none;
+     border-bottom: 1px solid var(--border);
+     max-height: 55vh;
+   }
+  
+   .col-assign { overflow-y: visible; }
+  }
+  
+  /* ── Login page (minimal) ────────────────────────────────────────────────── */
+  .login-wrap {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   min-height: 100vh;
+   padding: 24px;
+  }
+  
+  .login-card {
+   width: 100%;
+   max-width: 380px;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   border-radius: var(--radius-lg);
+   overflow: hidden;
+  }
+  
+  .login-head {
+   padding: 28px 28px 20px;
+   border-bottom: 1px solid var(--border);
+   text-align: center;
+  }
+  
+  .login-head h1 {
+   font-family: var(--f-head);
+   font-size: 26px;
+   font-weight: 800;
+   letter-spacing: .04em;
+   color: var(--text);
+   margin-bottom: 4px;
+  }
+  
+  .login-head p {
+   font-size: 12px;
+   color: var(--text-dim);
+   font-family: var(--f-mono);
+  }
+  
+  .login-body {
+   padding: 24px 28px 28px;
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+  }
+  
+  .login-field label {
+   display: block;
+   font-family: var(--f-mono);
+   font-size: 10px;
+   letter-spacing: .08em;
+   text-transform: uppercase;
+   color: var(--text-faint);
+   margin-bottom: 5px;
+  }
+  
+  .login-field input {
+   width: 100%;
+   background: var(--bg2);
+   border: 1px solid var(--border);
+   border-radius: var(--radius);
+   color: var(--text);
+   font-family: var(--f-body);
+   font-size: 14px;
+   padding: 10px 13px;
+   outline: none;
+   transition: border-color var(--t) var(--ease);
+  }
+  
+  .login-field input:focus { border-color: var(--amber); }
+  
+  .login-error {
+   font-size: 12px;
+   color: var(--red);
+   background: var(--red-dim);
+   border: 1px solid rgba(233,81,81,.25);
+   border-radius: var(--radius);
+   padding: 8px 12px;
+   font-family: var(--f-mono);
+  }
+  
+  .btn-login {
+   width: 100%;
+   padding: 12px;
+   background: var(--amber);
+   border: none;
+   border-radius: var(--radius);
+   color: #000;
+   font-family: var(--f-head);
+   font-size: 16px;
+   font-weight: 700;
+   letter-spacing: .06em;
+   text-transform: uppercase;
+   cursor: pointer;
+   transition: all var(--t) var(--ease);
+  }
+  
+  .btn-login:hover { opacity: .9; transform: translateY(-1px); }
+  
+.alert {
+padding: 10px;
+margin-bottom: 10px;
+border-radius: 6px;
+}
+
+.alert-success {
+background: #d4edda;
+color: #155724;
+}
+
+.alert-danger {
+background: #f8d7da;
+color: #721c24;
+}
+  </style>
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Assign Shipment — LogiFlow</title>
+
+  
+</head>
+
+<body>
+
+<div class="page">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="logo-mark">LF</div>
+      <div>
+        <div class="brand-name">LogiFlow</div>
+        <div class="brand-sub">Staff Portal</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="poll-indicator">
+        <div class="poll-dot" id="poll-dot"></div>
+        <span id="poll-status">Live</span>
+      </div>
+      <!-- -->
+      <a href="{{ url_for('auth.logout') }}" class="btn-logout">Logout</a>
+    </div>
+  </header>
+  <main class="main">
+    <div class="col-list">
+
+      <div class="section-head">
+
+        <h2>Pending Shipments</h2>
+
+        <span class="count-tag zero" id="count-tag">0</span>
+
+      </div>
+      {% with messages=get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+          {% for category,message in messages %}
+              <div class="alert alert-{{category}}">{{ message }}</div>
+          {% endfor %}
+      {% endif %}
+      {% endwith %}
+      <div class="table-wrap">
+
+        <table id="shipments-table">
+          <thead>
+            <tr>
+              <th>Tracking #</th>
+              <th>Customer</th>
+              <th>Weight</th>
+              <th>Category</th>
+              <th>Route</th>
+              <th>Est. Delivery</th>
+              <!-- <th>Created</th> -->
+            </tr>
+          </thead>
+          <tbody id="shipments-tbody">
+
+              <!-- <td colspan="8">
+
+                 <div class="spinner-ring"></div>
+
+                <div>Loading shipments…</div> 
+
+
+              </td> -->
+              {% if shipment %}
+              <tr>
+              <td>{{shipment.tracking_number}}</td>
+              <td>{{shipment.user_id}}</td>
+              <td>{{shipment.weight}}</td>
+              <td>{{shipment.category}}</td>
+              <td>{{shipment.pickup_address}}-{{shipment.delivery_address}}</td>
+              <td>{{estimated_date}}</td>
+            </tr>
+              {% else %}
+              <tr colspan="6" style="text-align: center;"> 
+                <td>Shipment not found</td>
+              </tr>
+              {% endif %}
+            
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="pagination-bar">
+
+        <span class="page-info" id="page-info">—</span>
+
+        <div class="page-btns">
+
+          <button class="page-btn" id="btn-prev" onclick="changePage(-1)" disabled>← Prev</button>
+
+          <button class="page-btn" id="btn-next" onclick="changePage(+1)" disabled>Next →</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="col-assign">
+
+      <div class="section-head">
+
+        <h2>Assign Shipment</h2>
+
+        <!-- <span style="font-family:var(--f-mono);font-size:10px;color:var(--text-faint);letter-spacing:.06em;">US-5</span> -->
+
+      </div>
+
+
+      <!-- <div class="selected-card empty" id="selected-card"> -->
+
+        <!-- <div class="empty-hint" id="empty-hint">
+
+          <span class="hint-icon">☰</span>
+
+          Select a shipment from the table<br>to begin assignment
+
+        </div> -->
+
+        <!-- <div id="card-content" style="display:none"> -->
+
+          <!-- <div class="selected-card-head">
+
+            <span class="label">Selected Shipment</span>
+
+            <span class="tracking-big" id="card-tracking">—</span>
+
+          </div> -->
+
+          <!-- <div class="selected-card-body">
+
+            <div class="info-item">
+
+              <div class="key">Customer</div>
+
+              <div class="val" id="card-customer">—</div>
+
+            </div>
+
+            <div class="info-item">
+
+              <div class="key">Weight</div>
+
+              <div class="val" id="card-weight">—</div>
+
+            </div>
+
+            <div class="info-item">
+
+              <div class="key">Category</div>
+
+              <div class="val" id="card-category">—</div>
+
+            </div>
+
+            <div class="info-item">
+
+              <div class="key">Route</div>
+
+              <div class="val" id="card-route">—</div>
+
+            </div>
+
+            <div class="info-item">
+
+              <div class="key">Est. Delivery</div>
+
+              <div class="val" id="card-eta">—</div>
+
+            </div>
+
+            <div class="info-item">
+
+              <div class="key">Created</div>
+
+              <div class="val" id="card-created">—</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div> -->
+      
+<form method="post" action="{{url_for('admin.assign_shipment',shipment_id=shipment.id)}}"> 
+      <div class="assign-form">
+        <div class="field-group">
+          <div class="field-label">
+            Carrier <span class="req">*</span>
+          </div>
+          <select id="carrier-select" onchange="onCarrierChange()" name="carrier_id">
+            <option value="">— Select a Carrier —</option>
+            {% for c in carriers %}
+            <option value="{{ c.id }}" data-service="{{ c.service_type }}">
+              {{ c.name }} · {{ c.service_type }}
+            </option>
+            {% endfor %}
+          </select>
+
+          <div class="field-err" id="err-carrier">Please select a carrier.</div>
+
+        </div>
+        <div class="field-group">
+          <div class="field-label">
+            Vehicle <span class="req">*</span>
+          </div>
+          <select id="vehicle-select" onchange="onVehicleChange()" name="vehicle_id">
+            <option value="">— Select carrier first —</option>
+            {% for v in vehicles %}
+            <option value="{{ v.id }}" data-service="{{ v.vehicle_type }}">
+              {{ v.name }} · {{ v.vehicle_type }}
+            </option>
+            {% endfor %}
+
+          </select>
+
+          <div class="field-err" id="err-vehicle">Please select a vehicle.</div>
+          <div class="vehicle-chips" id="vehicle-chips" style="display:none"></div>
+        </div>
+        <div class="capacity-wrap" id="capacity-wrap">
+          <div class="cap-header">
+            <span class="cap-label">Vehicle Load</span>
+            <span class="cap-value" id="cap-value">— / — kg</span>
+          </div>
+          <div class="cap-track">
+            <div class="cap-fill" id="cap-fill" style="width:0%"></div>
+          </div>
+          <div class="cap-segments">
+            <span>0 kg</span>
+            <span class="new-load" id="cap-new-load">+ — kg (this shipment)</span>
+            <span id="cap-max">— kg</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <button class="btn-assign" id="btn-assign" type="submit" >
+          <span id="btn-label">⬡ Assign &amp; Pick Up</span>
+        </button>
+      </div>
+
+    </form>
+    </div>
+
+  </main>
+
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   STATE
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+const STATE = {
+
+  selectedId:     null,
+
+  selectedWeight: 0,
+
+  currentPage:    1,
+
+  totalPages:     1,
+
+  totalCount:     0,
+
+  pollInterval:   null,
+
+  lastPollTime:   null,
+
+  perPage:        25,
+
+};
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   TOAST
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function toast(msg, type = 'info', duration = 5000) {
+
+  const icons = { success: '✓', error: '✕', info: '◈' };
+
+  const el = document.createElement('div');
+
+  el.className = `toast ${type}`;
+
+  el.innerHTML = `<span class="toast-icon">${icons[type] || '◈'}</span>
+
+                  <span class="toast-msg">${msg}</span>`;
+
+  document.getElementById('toast-container').appendChild(el);
+
+  setTimeout(() => {
+
+    el.style.animation = 'toastOut .25s ease forwards';
+
+    setTimeout(() => el.remove(), 260);
+
+  }, duration);
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   DATE FORMATTER
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function fmtDate(str) {
+
+  if (!str || str === 'None' || str === 'null' || str.startsWith('None')) return '—';
+
+  try {
+
+    return new Date(str).toLocaleDateString('en-IN', {
+
+      day: '2-digit', month: 'short', year: ‘2-digit’
+
+    });
+
+  } catch { return str.slice(0, 10); }
+
+}
+
+function fmtWeight(kg) {
+
+  return `${parseFloat(kg).toFixed(1)} kg`;
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   LOAD PENDING SHIPMENTS  (full page load)
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+// async function loadPending(page = 1) {
+
+//   const tbody = document.getElementById('shipments-tbody');
+
+//   tbody.innerHTML = `
+
+//     <tr class="state-row">
+
+//       <td colspan="8">
+
+//         <div class="spinner-ring"></div>
+
+//         <div>Loading…</div>
+
+//       </td>
+
+//     </tr>`;
+
+//   try {
+
+//     const res  = await fetch(`/api/shipments/pending?page=${page}&per_page=${STATE.perPage}`);
+
+//     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+//     const data = await res.json();
+
+//     STATE.lastPollTime = new Date().toISOString();
+
+//     STATE.currentPage  = data.pagination.page;
+
+//     STATE.totalPages   = data.pagination.pages;
+
+//     STATE.totalCount   = data.pagination.total;
+
+//     renderRows(data.shipments, false);
+
+//     updateCountTag(data.pagination.total);
+
+//     updatePagination();
+
+//     // Start polling after first successful load
+
+//     if (!STATE.pollInterval) startPolling();
+
+//   } catch (err) {
+
+//     tbody.innerHTML = `
+
+//       <tr class="state-row">
+
+//         <td colspan="8">
+
+//           <span class="state-icon">⚠</span>
+
+//           <div>Failed to load. <a href="#" onclick="loadPending()" style="color:var(--amber)">Retry</a></div>
+
+//         </td>
+
+//       </tr>`;
+
+//     console.error('loadPending error:', err);
+
+//   }
+
+// }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   RENDER ROWS
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+// function renderRows(shipments, prepend = false) {
+
+//   const tbody = document.getElementById('shipments-tbody');
+
+//   // Remove empty / loading state rows
+
+//   tbody.querySelectorAll('.state-row').forEach(r => r.remove());
+
+//   if (!shipments.length && !prepend) {
+
+//     tbody.innerHTML = `
+
+//       <tr class="state-row">
+
+//         <td colspan="8">
+
+//           <span class="state-icon">◎</span>
+
+//           <div>No pending shipments right now.<br>Polling for new ones every 10 s…</div>
+
+//         </td>
+
+//       </tr>`;
+
+//     return;
+
+//   }
+
+//   const html = shipments.map(s => {
+
+//     const isFedEx  = s.tracking_number && s.tracking_number.length >= 12;
+
+//     const fedexTag = isFedEx ? `<span class="fedex-tag">FedEx</span>` : '';
+
+//     return `
+
+//     <tr data-id="${s.id}" data-weight="${s.weight_kg}" onclick="selectRow(this)"
+
+//         class="${prepend ? 'row-new' : ''}">
+
+//       <td class="radio-cell">
+
+//         <input type="radio" name="ship-select" value="${s.id}">
+
+//       </td>
+
+//       <td>
+
+//         <div class="tracking-cell">
+
+//           <span class="tracking-num">${s.tracking_number}</span>
+
+//           ${fedexTag}
+
+//         </div>
+
+//       </td>
+
+//       <td>
+
+//         <div class="customer-cell">
+
+//           <div class="name">${escHtml(s.customer_name)}</div>
+
+//           <div class="email">${escHtml(s.customer_email || '')}</div>
+
+//         </div>
+
+//       </td>
+
+//       <td class="weight-cell">${fmtWeight(s.weight_kg)}</td>
+
+//       <td><span class="cat-pill cat-${s.category}">${s.category}</span></td>
+
+//       <td class="route-cell">
+
+//         ${escHtml(s.pickup_city)}<span class="arrow">→</span>${escHtml(s.delivery_city)}
+
+//       </td>
+
+//       <td class="date-cell">${fmtDate(s.estimated_delivery_date)}</td>
+
+//       <td class="date-cell">${fmtDate(s.created_at)}</td>
+
+//     </tr>`;
+
+//   }).join('');
+
+//   if (prepend) {
+
+//     tbody.insertAdjacentHTML('afterbegin', html);
+
+//     // Remove flash class after animation
+
+//     setTimeout(() => {
+
+//       tbody.querySelectorAll('.row-new').forEach(r => r.classList.remove('row-new'));
+
+//     }, 2600);
+
+//   } else {
+
+//     tbody.innerHTML = html;
+
+//   }
+
+// }
+
+function escHtml(s) {
+
+  return String(s)
+
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   ROW SELECTION
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function selectRow(tr) {
+
+  // Deselect all
+
+  document.querySelectorAll('#shipments-tbody tr').forEach(r => r.classList.remove('selected'));
+
+  tr.classList.add('selected');
+
+  tr.querySelector('input[type=radio]').checked = true;
+
+  STATE.selectedId     = parseInt(tr.dataset.id);
+
+  STATE.selectedWeight = parseFloat(tr.dataset.weight);
+
+  // Get full shipment data from row cells
+
+  const cells = tr.cells;
+
+  const tracking  = cells[1].querySelector('.tracking-num').textContent.trim();
+
+  const customer  = cells[2].querySelector('.name').textContent.trim();
+
+  const weight    = cells[3].textContent.trim();
+
+  const category  = cells[4].querySelector('.cat-pill').textContent.trim();
+
+  const route     = cells[5].textContent.trim();
+
+  const eta       = cells[6].textContent.trim();
+
+  const created   = cells[7].textContent.trim();
+
+  updateSelectedCard(tracking, customer, weight, category, route, eta, created);
+
+  // Enable carrier select
+
+  const carrierSel = document.getElementById('carrier-select');
+
+  carrierSel.disabled = false;
+
+  if (carrierSel.value) onCarrierChange(); // refresh capacity if already picked
+
+  // Enable assign button only if carrier+vehicle chosen
+
+  refreshAssignBtn();
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   SELECTED CARD
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function updateSelectedCard(tracking, customer, weight, category, route, eta, created) {
+
+  const card = document.getElementById('selected-card');
+
+  card.classList.remove('empty');
+
+  document.getElementById('empty-hint').style.display  = 'none';
+
+  document.getElementById('card-content').style.display = '';
+
+  document.getElementById('card-tracking').textContent = tracking;
+
+  document.getElementById('card-customer').textContent = customer;
+
+  document.getElementById('card-weight').textContent   = weight;
+
+  document.getElementById('card-category').textContent = category;
+
+  document.getElementById('card-route').textContent    = route;
+
+  document.getElementById('card-eta').textContent      = eta;
+
+  document.getElementById('card-created').textContent  = created;
+
+}
+
+function clearSelectedCard() {
+
+  const card = document.getElementById('selected-card');
+
+  card.classList.add('empty');
+
+  document.getElementById('empty-hint').style.display  = '';
+
+  document.getElementById('card-content').style.display = 'none';
+
+  STATE.selectedId = null;
+
+  STATE.selectedWeight = 0;
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   CARRIER → VEHICLE CASCADE
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+async function onCarrierChange() {
+
+  const carrierId  = document.getElementById('carrier-select').value;
+
+  const vehicleSel = document.getElementById('vehicle-select');
+
+  const capWrap    = document.getElementById('capacity-wrap');
+
+  const chips      = document.getElementById('vehicle-chips');
+
+  vehicleSel.innerHTML = '<option value="">Loading vehicles…</option>';
+
+  vehicleSel.disabled  = true;
+
+  capWrap.classList.remove('show');
+
+  chips.style.display  = 'none';
+
+  document.getElementById('err-carrier').classList.remove('show');
+
+  if (!carrierId) {
+
+    vehicleSel.innerHTML = '<option value="">— Select carrier first —</option>';
+
+    return;
+
+  }
+
+  try {
+
+    const res  = await fetch(`/api/carriers/${carrierId}/vehicles`);
+
+    const data = await res.json();
+
+    if (!data.vehicles.length) {
+
+      vehicleSel.innerHTML = '<option value="">No vehicles available</option>';
+
+      return;
+
+    }
+
+    vehicleSel.innerHTML = '<option value="">— Select Vehicle —</option>' +
+
+      data.vehicles.map(v => {
+
+        const avail   = v.available_kg.toFixed(0);
+
+        const over    = STATE.selectedWeight > v.available_kg;
+
+        const warning = over ? ' ⚠ OVER' : '';
+
+        return `<option value="${v.id}"
+
+          data-capacity="${v.capacity_kg}"
+
+          data-loaded="${v.loaded_kg}"
+
+          data-available="${v.available_kg}"
+
+          data-type="${v.vehicle_type}"
+
+          data-plate="${v.license_plate}"
+
+          data-status="${v.status}"
+
+          ${over ? 'style="color:#e95151"' : ''}>
+
+          ${v.vehicle_type} · ${v.license_plate} · ${avail} kg free${warning}
+
+        </option>`;
+
+      }).join('');
+
+    vehicleSel.disabled = false;
+
+  } catch {
+
+    vehicleSel.innerHTML = '<option value="">Error loading vehicles</option>';
+
+    toast('Failed to load vehicles. Please try again.', 'error');
+
+  }
+
+  refreshAssignBtn();
+
+}
+
+function onVehicleChange() {
+
+  document.getElementById('err-vehicle').classList.remove('show');
+
+  updateCapacityBar();
+
+  updateVehicleChips();
+
+  refreshAssignBtn();
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   CAPACITY BAR
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function updateCapacityBar() {
+
+  const sel     = document.getElementById('vehicle-select');
+
+  const opt     = sel.options[sel.selectedIndex];
+
+  const capWrap = document.getElementById('capacity-wrap');
+
+  if (!opt || !opt.dataset.capacity) {
+
+    capWrap.classList.remove('show');
+
+    return;
+
+  }
+
+  const capacity  = parseFloat(opt.dataset.capacity);
+
+  const loaded    = parseFloat(opt.dataset.loaded);
+
+  const newLoad   = STATE.selectedWeight;
+
+  const total     = loaded + newLoad;
+
+  const pct       = Math.min(100, (total / capacity) * 100);
+
+  const isOver    = total > capacity;
+
+  const isWarn    = pct >= 80 && !isOver;
+
+  const fill = document.getElementById('cap-fill');
+
+  fill.style.width = `${pct}%`;
+
+  fill.className   = `cap-fill${isOver ? ' danger' : isWarn ? ' warn' : ''}`;
+
+  const capVal = document.getElementById('cap-value');
+
+  capVal.textContent = `${total.toFixed(1)} / ${capacity.toFixed(0)} kg`;
+
+  capVal.className   = `cap-value${isOver ? ' over' : ''}`;
+
+  document.getElementById('cap-new-load').textContent = `+ ${newLoad.toFixed(1)} kg (this shipment)`;
+
+  document.getElementById('cap-max').textContent      = `${capacity.toFixed(0)} kg`;
+
+  capWrap.classList.add('show');
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   VEHICLE INFO CHIPS
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function updateVehicleChips() {
+
+  const sel    = document.getElementById('vehicle-select');
+
+  const opt    = sel.options[sel.selectedIndex];
+
+  const chips  = document.getElementById('vehicle-chips');
+
+  if (!opt || !opt.dataset.type) {
+
+    chips.style.display = 'none';
+
+    return;
+
+  }
+
+  chips.style.display = 'flex';
+
+  chips.innerHTML = [
+
+    `<span class="v-chip">🚛 ${opt.dataset.type}</span>`,
+
+    `<span class="v-chip">🔢 ${opt.dataset.plate}</span>`,
+
+    `<span class="v-chip">📦 ${parseFloat(opt.dataset.available).toFixed(0)} kg free</span>`,
+
+    `<span class="v-chip">⚙ ${opt.dataset.status}</span>`,
+
+  ].join('');
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   ASSIGN BUTTON STATE
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function refreshAssignBtn() {
+
+  const carrierId = document.getElementById('carrier-select').value;
+
+  const vehicleId = document.getElementById('vehicle-select').value;
+
+  const ready     = STATE.selectedId && carrierId && vehicleId;
+
+  document.getElementById('btn-assign').disabled = !ready;
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   SUBMIT ASSIGNMENT
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+async function submitAssign() {
+
+  // Validate
+
+  const carrierId = document.getElementById('carrier-select').value;
+
+  const vehicleId = document.getElementById('vehicle-select').value;
+
+  let valid = true;
+
+  if (!carrierId) {
+
+    document.getElementById('err-carrier').classList.add('show');
+
+    valid = false;
+
+  }
+
+  if (!vehicleId) {
+
+    document.getElementById('err-vehicle').classList.add('show');
+
+    valid = false;
+
+  }
+
+  if (!STATE.selectedId || !valid) return;
+
+  // UI loading state
+
+  const btn     = document.getElementById('btn-assign');
+
+  const spinner = document.getElementById('btn-spinner');
+
+  const label   = document.getElementById('btn-label');
+
+  btn.disabled          = true;
+
+  spinner.style.display = 'block';
+
+  label.textContent     = 'Assigning…';
+
+  // try {
+
+  //   const res  = await fetch(`/api/shipments/${STATE.selectedId}/assign`, {
+
+  //     method:  'POST',
+
+  //     headers: {
+
+  //       'Content-Type': 'application/json',
+
+  //       'X-CSRFToken':  getCsrf(),
+
+  //     },
+
+  //     body: JSON.stringify({
+
+  //       carrier_id: parseInt(carrierId),
+
+  //       vehicle_id: parseInt(vehicleId),
+
+  //     }),
+
+  //   });
+
+  //   const data = await res.json();
+
+  //   if (res.ok) {
+
+  //     toast(`✓ Assigned to ${data.carrier} — status → PICKED_UP`, 'success', 6000);
+
+  //     // Remove row from table
+
+  //     const row = document.querySelector(`#shipments-tbody tr[data-id="${STATE.selectedId}"]`);
+
+  //     if (row) row.remove();
+
+  //     // Update count
+
+  //     STATE.totalCount = Math.max(0, STATE.totalCount - 1);
+
+  //     updateCountTag(STATE.totalCount);
+
+  //     // Reset panel
+
+  //     clearSelectedCard();
+
+  //     document.getElementById('carrier-select').value   = '';
+
+  //     document.getElementById('carrier-select').disabled = true;
+
+  //     document.getElementById('vehicle-select').innerHTML = '<option value="">— Select a shipment first —</option>';
+
+  //     document.getElementById('vehicle-select').disabled  = true;
+
+  //     document.getElementById('capacity-wrap').classList.remove('show');
+
+  //     document.getElementById('vehicle-chips').style.display = 'none';
+
+  //     document.querySelectorAll('#shipments-tbody tr').forEach(r => r.classList.remove('selected'));
+
+  //     // Check if table is now empty
+
+  //     const remaining = document.querySelectorAll('#shipments-tbody tr[data-id]');
+
+  //     if (!remaining.length) {
+
+  //       document.getElementById('shipments-tbody').innerHTML = `
+
+  //         <tr class="state-row">
+
+  //           <td colspan="8">
+
+  //             <span class="state-icon">◎</span>
+
+  //             <div>No pending shipments. Polling for new ones…</div>
+
+  //           </td>
+
+  //         </tr>`;
+
+  //     }
+
+  //   } else {
+
+  //     // Handle specific error types
+
+  //     if (res.status === 409 && data.detail) {
+
+  //       const d = data.detail;
+
+  //       toast(
+
+  //         `${data.error} — Available: ${d.available_kg?.toFixed(1)} kg, Shipment: ${d.shipment_weight_kg} kg`,
+
+  //         'error', 7000
+
+  //       );
+
+  //     } else {
+
+  //       toast(data.error || 'Assignment failed.', 'error');
+
+  //     }
+
+  //   }
+
+  // } catch (err) {
+
+  //   toast('Network error. Please try again.', 'error');
+
+  //   console.error('submitAssign error:', err);
+
+  // } finally {
+
+  //   spinner.style.display = 'none';
+
+  //   label.textContent     = '⬡ Assign & Pick Up';
+
+  //   // Re-enable only if still have a selection
+
+  //   btn.disabled = !STATE.selectedId;
+
+  // }
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   PAGINATION
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function updatePagination() {
+
+  const total = STATE.totalCount;
+
+  const page  = STATE.currentPage;
+
+  const pages = STATE.totalPages;
+
+  const from  = Math.min(total, (page - 1) * STATE.perPage + 1);
+
+  const to    = Math.min(total, page * STATE.perPage);
+
+  document.getElementById('page-info').textContent =
+
+    total ? `${from}–${to} of ${total}` : 'No results';
+
+  document.getElementById('btn-prev').disabled = page <= 1;
+
+  document.getElementById('btn-next').disabled = page >= pages;
+
+}
+
+function changePage(delta) {
+
+  const newPage = STATE.currentPage + delta;
+
+  if (newPage < 1 || newPage > STATE.totalPages) return;
+
+  loadPending(newPage);
+
+}
+
+function updateCountTag(n) {
+
+  const tag = document.getElementById('count-tag');
+
+  tag.textContent = n;
+
+  tag.className   = `count-tag${n === 0 ? ' zero' : ''}`;
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   REAL-TIME POLLING  (every 10 s — only fetches new rows)
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function startPolling() {
+
+  if (STATE.pollInterval) clearInterval(STATE.pollInterval);
+
+  STATE.pollInterval = setInterval(async () => {
+
+    if (!STATE.lastPollTime) return;
+
+    // Flash poll dot
+
+    const dot = document.getElementById('poll-dot');
+
+    dot.style.background = 'var(--amber)';
+
+    setTimeout(() => { dot.style.background = 'var(--green)'; }, 400);
+
+    try {
+
+      const url = `/api/shipments/poll?since=${encodeURIComponent(STATE.lastPollTime)}`;
+
+      const res  = await fetch(url);
+
+      if (!res.ok) return;
+
+      const data = await res.json();
+
+      STATE.lastPollTime = new Date().toISOString();
+
+      if (data.count > 0) {
+
+        renderRows(data.shipments, true);
+
+        STATE.totalCount += data.count;
+
+        updateCountTag(STATE.totalCount);
+
+        toast(
+
+          `🚀 ${data.count} new shipment${data.count > 1 ? 's' : ''} arrived!`,
+
+          'info', 4000
+
+        );
+
+      }
+
+      document.getElementById('poll-status').textContent = 'Live';
+
+    } catch {
+
+      document.getElementById('poll-status').textContent = 'Offline';
+
+    }
+
+  }, 10_000);
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+
+   CSRF HELPER
+
+═══════════════════════════════════════════════════════════════════════════ */
+
+function getCsrf() {
+
+  const meta = document.querySelector('meta[name="csrf-token"]');
+
+  if (meta) return meta.content;
+
+  const cookie = document.cookie.split(';')
+
+    .find(c => c.trim().startsWith('csrf_token='));
+
+  return cookie ? cookie.split('=')[1].trim() : '';
+
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  loadPending(1);
+
+  window.addEventListener('beforeunload', () => {
+
+    if (STATE.pollInterval) clearInterval(STATE.pollInterval);
+
+  });
+
+});
+
+</script>
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+
+.ship-table-wrap {
+
+overflow-x: auto;
+
+border: 1px solid #1e2733;
+
+border-radius: 10px;
+
+margin-bottom: 24px;
+
+}
+
+table {
+
+width: 100%;
+
+border-collapse: collapse;
+
+}
+
+thead th {
+
+background: #13181f;
+
+font-size: 11px;
+
+font-weight: 700;
+
+text-transform: uppercase;
+
+color: #5a6a7e;
+
+padding: 12px;
+
+}
+
+tbody tr {
+
+border-bottom: 1px solid #1e2733;
+
+cursor: pointer;
+
+}
+
+tbody tr:hover {
+
+background: rgba(255,255,255,.03);
+
+}
+
+tbody tr.selected {
+
+background: rgba(0,217,166,.07);
+
+}
+
+td {
+
+padding: 10px;
+
+}
+
+/* 🔷 STATUS */
+
+.status-pill {
+
+padding: 3px 10px;
+
+border-radius: 20px;
+
+font-size: 10px;
+
+font-weight: bold;
+
+}
+
+.status-PENDING {
+
+background: rgba(255,200,0,.12);
+
+color: #ffd700;
+
+}
+
+.status-PICKED_UP {
+
+background: rgba(0,153,255,.12);
+
+color: #0099ff;
+
+}
+
+/* 🔷 ASSIGN CARD */
+
+.assign-card {
+
+background: #13181f;
+
+padding: 20px;
+
+border-radius: 10px;
+
+}
+
+/* 🔷 BUTTON */
+
+.btn {
+
+background: #00d9a6;
+
+padding: 12px;
+
+border: none;
+
+cursor: pointer;
+
+width: 100%;
+
+}
+
+/* 🔷 CAPACITY BAR */
+
+.capacity-bar {
+
+height: 6px;
+
+background: #1e2733;
+
+border-radius: 3px;
+
+}
+
+.capacity-fill {
+
+height: 100%;
+
+background: #00d9a6;
+
+}
+</style>
+<body>
+    <section class="panel" id="panel-assign">
+        <div class="panel-header">
+          <h2>Assign Shipments to Carrier</h2>
+        </div>
+     
+        <div id="toast-assign" class="toast"></div>
+     
+        <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">
+          Select a pending shipment row, then choose carrier & vehicle below.
+        </p>
+     
+        <div class="ship-table-wrap">
+          <table id="pending-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Tracking # <span id="pending-count" style="color:var(--accent);font-family:var(--font-mono)"></span></th>
+                <th>Customer</th>
+                <th>Weight</th>
+                <th>Category</th>
+                <th>Route</th>
+                <th>Est. Delivery</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="pending-tbody">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+     
+        <div class="assign-card">
+          <h3>Assignment Details</h3>
+          <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+            <div style="font-size:12px;color:var(--muted);">Selected:
+              <span id="selected-tracking" style="color:var(--accent);font-family:var(--font-mono);margin-left:4px;">none</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">Weight:
+              <span id="selected-weight" style="color:var(--text);font-weight:500;margin-left:4px;">—</span>
+            </div>
+          </div>
+     
+          <div class="form-grid">
+            <div class="field">
+              <label>Carrier <span class="req">*</span></label>
+              <select id="assign-carrier" onchange="loadVehicles()">
+                <option value="">— Select Carrier —</option>
+                {% for c in carriers %}
+                <option value="{{ c.id }}">{{ c.name }} ({{ c.service_type }})</option>
+                {% endfor %}
+              </select>
+              <span class="field-error" id="err-assign-carrier"></span>
+            </div>
+     
+            <div class="field">
+              <label>Vehicle <span class="req">*</span></label>
+              <select id="assign-vehicle" onchange="showCapacity()">
+                <option value="">— Select Vehicle —</option>
+                {% for v in vehicles %}
+                <option value="{{ v.id }}">{{ v.name }} ({{ v.vehicle_type }})</option>
+                {% endfor %}
+              </select>
+              <span class="field-error" id="err-assign-vehicle"></span>
+            </div>
+          </div>
+     
+          <div class="capacity-bar-wrap" id="capacity-bar-wrap" style="display:none;">
+            <div class="capacity-bar-label">
+              <span>Vehicle Capacity</span>
+              <span id="capacity-text">—</span>
+            </div>
+            <div class="capacity-bar">
+              <div class="capacity-fill" id="capacity-fill" style="width:0%"></div>
+            </div>
+          </div>
+     
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-assign" disabled>
+              <div class="spinner" id="spinner-assign"></div>
+              <span id="assign-label">Assign & Pick Up →</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <script>
+        let selectedShipmentId = null;
+let selectedShipmentWeight = 0;
+
+async function loadPending() {
+   const res = await fetch("/api/shipments/pending");
+   const data = await res.json();
+
+   const tbody = document.getElementById("pending-tbody");
+   tbody.innerHTML = "";
+
+   data.shipments.forEach(s => {
+       tbody.innerHTML += `
+       <tr onclick="selectRow(this)" data-id="${s.id}" data-weight="${s.weight_kg}">
+           <td>${s.tracking_number}</td>
+           <td>${s.weight_kg} kg</td>
+           <td>${s.pickup_city} → ${s.delivery_city}</td>
+           <td><span class="status-pill status-PENDING">${s.status}</span></td>
+       </tr>`;
+   });
+}
+
+
+// 🔷 SELECT ROW
+function selectRow(row) {
+   document.querySelectorAll("tr").forEach(r => r.classList.remove("selected"));
+   row.classList.add("selected");
+
+   selectedShipmentId = row.dataset.id;
+   selectedShipmentWeight = parseFloat(row.dataset.weight);
+}
+
+
+// 🔷 LOAD VEHICLES
+async function loadVehicles() {
+   const carrierId = document.getElementById("carrier").value;
+
+   const res = await fetch(`/api/shipments/vehicles?carrier_id=${carrierId}`);
+   const data = await res.json();
+
+   const vehicleSelect = document.getElementById("vehicle");
+
+   vehicleSelect.innerHTML = `<option value="">Select Vehicle</option>`;
+
+   data.vehicles.forEach(v => {
+       vehicleSelect.innerHTML += `
+       <option value="${v.id}">
+           ${v.vehicle_type} (${v.available_kg} kg free)
+       </option>`;
+   });
+}
+
+
+// 🔷 ASSIGN SHIPMENT
+async function assignShipment() {
+   const carrier = document.getElementById("carrier").value;
+   const vehicle = document.getElementById("vehicle").value;
+
+   if (!selectedShipmentId) {
+       alert("Select shipment first");
+       return;
+   }
+
+   const res = await fetch(`/api/shipments/${selectedShipmentId}/assign`, {
+       method: "POST",
+       headers: {"Content-Type": "application/json"},
+       body: JSON.stringify({
+           carrier_id: carrier,
+           vehicle_id: vehicle
+       })
+   });
+
+   const data = await res.json();
+
+   if (res.ok) {
+       alert("Shipment Assigned");
+       loadPending();
+   } else {
+       alert(data.error);
+   }
+}
+
+
+// 🔷 INITIAL LOAD
+window.onload = loadPending;
+      </script>
+</body>
+</html> -->

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Track Shipment</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+        input {
+            padding: 10px;
+            width: 70%;
+        }
+        button {
+            padding: 10px 15px;
+        }
+        /* TIMELINE */
+        .timeline-container {
+            margin-top: 30px;
+            position: relative;
+        }
+        .progress-bar {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 5px;
+            background: #ddd;
+            width: 100%;
+        }
+        .progress {
+            height: 5px;
+            background: green;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        .steps {
+            display: flex;
+            justify-content: space-between;
+        }
+        .step {
+            text-align: center;
+            flex: 1;
+        }
+        .circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #ccc;
+            margin: auto;
+            line-height: 30px;
+            color: white;
+        }
+        .circle.active {
+            background: green;
+        }
+        .label {
+            margin-top: 8px;
+            font-size: 12px;
+        }
+        .history {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Track Shipment</h2>
+    <form method="GET">
+        <input type="text" name="tracking_number" placeholder="Enter Tracking Number" required>
+        <button type="submit">Track</button>
+    </form>
+    {% if shipment %}
+        <h3>Tracking Number: {{ shipment.tracking_number }}</h3>
+        <h3>Status: {{ shipment.status }}</h3>
+        <p><strong>Carrier:</strong> {{ shipment.carrier_name or "Not Assigned" }}</p>
+        <p><strong>Estimated Delivery:</strong> {{ shipment.estimated_delivery_date if shipment.estimated_delivery_date else "Will be updated after assignment" }}</p>
+        <p><strong>From:</strong> {{ shipment.pickup_city }}, {{ shipment.pickup_state }}</p>
+        <p><strong>To:</strong> {{ shipment.delivery_city }}, {{ shipment.delivery_state }}</p>
+        <!-- TIMELINE -→ -->
+        {% set flow = ["PENDING","PICKED_UP","IN_TRANSIT","OUT_FOR_DELIVERY","DELIVERED"] %}
+        {% set current_index = flow.index(shipment.status) if shipment.status in flow else 0 %}
+        <div class="timeline-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="steps">
+                {% for step in flow %}
+                <div class="step">
+                    <div class="circle {% if loop.index0 <= current_index %}active{% endif %}">
+                        {{ loop.index }}
+                    </div>
+                    <div class="label">{{ step.replace("_"," ") }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <script>
+            let currentIndex = Number("{{ current_index }}");
+            let totalSteps = Number("{{ flow|length }}") - 1;
+            let percentage = (currentIndex / totalSteps) * 100;
+            setTimeout(() => {
+                document.getElementById("progress").style.width = percentage + "%";
+            }, 200);
+        </script>
+        <!-- HISTORY -→ -->
+        <div class="history">
+            <h4>Status History</h4>
+            <ul>
+                {% for event in events %}
+                    <li>{{ event.new_status }} - {{ event.created_at }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <!-- DELAY -→ -->
+        {% if shipment.status != "DELIVERED"
+              and shipment.estimated_delivery_date
+              and shipment.estimated_delivery_date < now %}
+            <p style="color:red;">
+                ⚠ Shipment delayed! <br>
+                Contact support: <br>
+                📞 +91-9876543210 <br>
+                📧 support@logiflow.com
+            </p>
+        {% endif %}
+    {% elif tracking_number %}
+        <p style="color:red;">Shipment not found</p>
+    {% endif %}
+</div>
+<!-- AUTO REFRESH WITHOUT RESET -→ -->
+<script>
+    setInterval(function() {
+        const params = new URLSearchParams(window.location.search);
+        const tracking = params.get('tracking_number');
+        if (tracking) {
+            window.location.href = "/track?tracking_number=" + tracking;
+        }
+    }, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Address</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            /* background: linear-gradient(120deg, #0052D4, #4364F7); */
+            background: linear-gradient(120deg, #dfe9f3, #eef3f8);
+            /* background: linear-gradient(135deg, #1e3c72, #2a5298); */
+        }
+        .form-container {
+            width: 500px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        input:focus,
+        select:focus {
+            border-color: #0072ff;
+            outline: none;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-back {
+            text-align: center;
+            display: block;
+            margin-top: 10px;
+            color: #0072ff;
+            text-decoration: none;
+        }
+       
+        .default-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .default-group input {
+            width: 16px;
+            height: 16px;
+            accent-color: #0072ff;
+        }
+     
+        .alert {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Update Address</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <form method="POST" action="{{ url_for('customer.update_address', id=address.id) }}">
+            <div class="form-group">
+                <label>Address Label</label>
+                <input type="text" name="label" value="{{ address.label }}" required>
+            </div>
+            <div class="form-group">
+                <label>Street</label>
+                <input type="text" name="street" value="{{ address.street }}" required>
+            </div>
+            <div class="form-group">
+                <label>Country</label>
+                <select id="country" name="country" onchange="onCountryChange()" required></select>
+            </div>
+            <div class="form-group">
+                <label>State</label>
+                <select id="state" name="state" onchange="onStateChange()" required></select>
+            </div>
+            <div class="form-group">
+                <label>City</label>
+                <select id="city" name="city" required></select>
+            </div>
+            <div class="form-group">
+                <label>Postal Code</label>
+                <input type="text" name="postal_code" value="{{ address.postal_code }}" required>
+            </div>
+            <div class="default-group">
+                <input type="checkbox" name="is_default" id="defaultCheck" {% if address.is_default %}checked{% endif
+                    %}>
+                <label for="defaultCheck">Set as Default Address</label>
+            </div>
+            <button class="btn-submit">Update Address</button>
+            <a href="{{ url_for('customer.addresses') }}" class="btn-back">← Back</a>
+        </form>
+    </div>
+    <script>
+        const GEO_DATA = {
+            IN: {
+                name: "India", states: {
+                    AP: { name: "Andhra Pradesh", cities: ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Kurnool", "Rajahmundry", "Tirupati", "Kakinada", "Kadapa", "Anantapur"] },
+                    AR: { name: "Arunachal Pradesh", cities: ["Itanagar", "Naharlagun", "Pasighat", "Tezpur"] },
+                    AS: { name: "Assam", cities: ["Guwahati", "Dibrugarh", "Silchar", "Jorhat", "Nagaon", "Tinsukia", "Tezpur", "Bongaigaon"] },
+                    BR: { name: "Bihar", cities: ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Darbhanga", "Arrah", "Bihar Sharif", "Begusarai", "Katihar", "Munger"] },
+                    CG: { name: "Chhattisgarh", cities: ["Raipur", "Bhilai", "Bilaspur", "Korba", "Durg", "Rajnandgaon", "Jagdalpur", "Raigarh"] },
+                    DL: { name: "Delhi", cities: ["New Delhi", "Delhi", "Noida", "Dwarka", "Rohini", "Janakpuri", "Lajpat Nagar", "Saket", "Karol Bagh", "Connaught Place"] },
+                    GA: { name: "Goa", cities: ["Panaji", "Margao", "Vasco da Gama", "Mapusa", "Ponda", "Calangute", "Bicholim"] },
+                    GJ: { name: "Gujarat", cities: ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar", "Jamnagar", "Junagadh", "Gandhinagar", "Anand", "Navsari"] },
+                    HR: { name: "Haryana", cities: ["Faridabad", "Gurugram", "Panipat", "Ambala", "Yamunanagar", "Rohtak", "Hisar", "Karnal", "Sonipat", "Panchkula"] },
+                    HP: { name: "Himachal Pradesh", cities: ["Shimla", "Dharamsala", "Solan", "Mandi", "Kullu", "Baddi", "Nahan", "Palampur"] },
+                    JK: { name: "Jammu & Kashmir", cities: ["Srinagar", "Jammu", "Anantnag", "Sopore", "Baramulla", "Kathua", "Udhampur"] },
+                    JH: { name: "Jharkhand", cities: ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Deoghar", "Phusro", "Hazaribagh", "Giridih"] },
+                    KA: { name: "Karnataka", cities: ["Bengaluru", "Mysuru", "Hubli", "Mangaluru", "Belagavi", "Kalaburagi", "Ballari", "Vijayapura", "Shivamogga", "Tumakuru", "Udupi", "Hassan", "Davangere"] },
+                    KL: { name: "Kerala", cities: ["Thiruvananthapuram", "Kochi", "Kozhikode", "Kollam", "Thrissur", "Alappuzha", "Malappuram", "Kannur", "Palakkad", "Kottayam"] },
+                    MP: { name: "Madhya Pradesh", cities: ["Bhopal", "Indore", "Jabalpur", "Gwalior", "Ujjain", "Sagar", "Dewas", "Satna", "Ratlam", "Rewa"] },
+                    MH: { name: "Maharashtra", cities: ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad", "Solapur", "Kolhapur", "Amravati", "Navi Mumbai", "Vasai-Virar", "Malegaon", "Jalgaon", "Akola", "Latur"] },
+                    MN: { name: "Manipur", cities: ["Imphal", "Thoubal", "Kakching", "Churachandpur"] },
+                    ML: { name: "Meghalaya", cities: ["Shillong", "Tura", "Jowai", "Nongstoin"] },
+                    MZ: { name: "Mizoram", cities: ["Aizawl", "Lunglei", "Champhai"] },
+                    NL: { name: "Nagaland", cities: ["Kohima", "Dimapur", "Mokokchung"] },
+                    OD: { name: "Odisha", cities: ["Bhubaneswar", "Cuttack", "Rourkela", "Brahmapur", "Sambalpur", "Puri", "Balasore", "Bhadrak", "Baripada"] },
+                    PB: { name: "Punjab", cities: ["Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Bathinda", "Mohali", "Firozpur", "Pathankot", "Hoshiarpur", "Moga"] },
+                    RJ: { name: "Rajasthan", cities: ["Jaipur", "Jodhpur", "Kota", "Bikaner", "Ajmer", "Udaipur", "Bhilwara", "Alwar", "Bharatpur", "Sikar"] },
+                    SK: { name: "Sikkim", cities: ["Gangtok", "Namchi", "Gyalshing", "Mangan"] },
+                    TN: { name: "Tamil Nadu", cities: ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Vellore", "Erode", "Thoothukkudi", "Dindigul", "Ambattur", "Avadi"] },
+                    TS: { name: "Telangana", cities: ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Ramagundam", "Khammam", "Mahbubnagar", "Nalgonda", "Siddipet"] },
+                    TR: { name: "Tripura", cities: ["Agartala", "Udaipur", "Dharmagar", "Kailashahar"] },
+                    UP: { name: "Uttar Pradesh", cities: ["Lucknow", "Kanpur", "Ghaziabad", "Agra", "Meerut", "Varanasi", "Allahabad", "Bareilly", "Aligarh", "Moradabad", "Saharanpur", "Gorakhpur", "Firozabad", "Jhansi", "Mathura", "Faizabad", "Noida"] },
+                    UK: { name: "Uttarakhand", cities: ["Dehradun", "Haridwar", "Roorkee", "Haldwani", "Rudrapur", "Kashipur", "Rishikesh", "Nainital"] },
+                    WB: { name: "West Bengal", cities: ["Kolkata", "Asansol", "Siliguri", "Durgapur", "Bardhaman", "Malda", "Baharampur", "Habra", "Kharagpur", "Shantipur", "Darjeeling"] },
+                    CH: { name: "Chandigarh", cities: ["Chandigarh"] },
+                    PY: { name: "Puducherry", cities: ["Pondicherry", "Karaikal", "Yanam", "Mahe"] },
+                    AN: { name: "Andaman & Nicobar", cities: ["Port Blair", "Diglipur", "Car Nicobar"] },
+                    DN: { name: "Dadra & Nagar Haveli", cities: ["Silvassa", "Amli", "Naroli"] },
+                    DD: { name: "Daman & Diu", cities: ["Daman", "Diu"] },
+                    LA: { name: "Ladakh", cities: ["Leh", "Kargil"] },
+                    LD: { name: "Lakshadweep", cities: ["Kavaratti", "Agatti", "Amini"] },
+                }
+            },
+            US: {
+                name: "United States", states: {
+                    CA: { name: "California", cities: ["Los Angeles", "San Francisco", "San Diego", "San Jose", "Sacramento", "Fresno", "Oakland", "Bakersfield", "Anaheim", "Long Beach"] },
+                    TX: { name: "Texas", cities: ["Houston", "Dallas", "San Antonio", "Austin", "Fort Worth", "El Paso", "Arlington", "Corpus Christi", "Plano", "Laredo"] },
+                    NY: { name: "New York", cities: ["New York City", "Buffalo", "Rochester", "Yonkers", "Syracuse", "Albany", "New Rochelle", "Mount Vernon", "Schenectady", "Utica"] },
+                    FL: { name: "Florida", cities: ["Jacksonville", "Miami", "Tampa", "Orlando", "St. Petersburg", "Hialeah", "Tallahassee", "Fort Lauderdale", "Cape Coral", "Pembroke Pines"] },
+                    IL: { name: "Illinois", cities: ["Chicago", "Aurora", "Naperville", "Joliet", "Rockford", "Springfield", "Elgin", "Peoria", "Champaign", "Waukegan"] },
+                    WA: { name: "Washington", cities: ["Seattle", "Spokane", "Tacoma", "Vancouver", "Bellevue", "Kirkland", "Renton", "Redmond", "Everett", "Bellingham"] },
+                    GA: { name: "Georgia", cities: ["Atlanta", "Augusta", "Columbus", "Macon", "Savannah", "Athens", "Sandy Springs", "Roswell"] },
+                    AZ: { name: "Arizona", cities: ["Phoenix", "Tucson", "Mesa", "Chandler", "Scottsdale", "Gilbert", "Glendale", "Peoria", "Tempe", "Surprise"] },
+                }
+            },
+            GB: {
+                name: "United Kingdom", states: {
+                    ENG: { name: "England", cities: ["London", "Birmingham", "Leeds", "Sheffield", "Bradford", "Liverpool", "Bristol", "Manchester", "Leicester", "Coventry", "Nottingham", "Newcastle", "Southampton", "Reading", "Brighton"] },
+                    SCT: { name: "Scotland", cities: ["Glasgow", "Edinburgh", "Aberdeen", "Dundee", "Inverness", "Stirling", "Perth", "Paisley"] },
+                    WLS: { name: "Wales", cities: ["Cardiff", "Swansea", "Newport", "Wrexham", "Barry", "Neath", "Bridgend"] },
+                    NIR: { name: "Northern Ireland", cities: ["Belfast", "Derry", "Lisburn", "Newtownabbey", "Bangor", "Castlereagh"] },
+                }
+            },
+            CA: {
+                name: "Canada", states: {
+                    ON: { name: "Ontario", cities: ["Toronto", "Ottawa", "Mississauga", "Hamilton", "Brampton", "London", "Markham", "Vaughan", "Kitchener", "Windsor"] },
+                    BC: { name: "British Columbia", cities: ["Vancouver", "Surrey", "Burnaby", "Richmond", "Abbotsford", "Coquitlam", "Kelowna", "Langley"] },
+                    QC: { name: "Quebec", cities: ["Montreal", "Quebec City", "Laval", "Gatineau", "Longueuil", "Sherbrooke", "Saguenay", "Lévis", "Trois-Rivières"] },
+                    AB: { name: "Alberta", cities: ["Calgary", "Edmonton", "Red Deer", "Lethbridge", "St. Albert", "Medicine Hat", "Grande Prairie", "Airdrie"] },
+                }
+            },
+            AU: {
+                name: "Australia", states: {
+                    NSW: { name: "New South Wales", cities: ["Sydney", "Newcastle", "Wollongong", "Central Coast", "Maitland", "Coffs Harbour", "Wagga Wagga", "Albury"] },
+                    VIC: { name: "Victoria", cities: ["Melbourne", "Geelong", "Ballarat", "Bendigo", "Shepparton", "Melton", "Mildura", "Wodonga"] },
+                    QLD: { name: "Queensland", cities: ["Brisbane", "Gold Coast", "Sunshine Coast", "Townsville", "Cairns", "Toowoomba", "Mackay", "Rockhampton"] },
+                    WA: { name: "Western Australia", cities: ["Perth", "Mandurah", "Bunbury", "Geraldton", "Kalgoorlie", "Joondalup", "Fremantle"] },
+                    SA: { name: "South Australia", cities: ["Adelaide", "Mount Gambier", "Whyalla", "Murray Bridge", "Port Augusta"] },
+                    TAS: { name: "Tasmania", cities: ["Hobart", "Launceston", "Devonport", "Burnie"] },
+                    ACT: { name: "Australian Capital Territory", cities: ["Canberra", "Belconnen", "Tuggeranong", "Gungahlin"] },
+                    NT: { name: "Northern Territory", cities: ["Darwin", "Alice Springs", "Palmerston", "Katherine"] },
+                }
+            },
+            AE: {
+                name: "UAE", states: {
+                    DU: { name: "Dubai", cities: ["Dubai", "Deira", "Bur Dubai", "Jumeirah", "Al Quoz", "Business Bay", "Downtown Dubai", "Marina", "JLT", "Palm Jumeirah"] },
+                    AB: { name: "Abu Dhabi", cities: ["Abu Dhabi", "Al Ain", "Al Dhafra", "Khalifa City", "Masdar City", "Mussafah"] },
+                    SH: { name: "Sharjah", cities: ["Sharjah City", "Khor Fakkan", "Kalba", "Dhaid"] },
+                    AJ: { name: "Ajman", cities: ["Ajman City", "Masfut", "Manama"] },
+                    RK: { name: "Ras Al Khaimah", cities: ["Ras Al Khaimah City", "Al Jazirah Al Hamra", "Khuzam"] },
+                }
+            },
+            SG: { name: "Singapore", states: { SG: { name: "Singapore", cities: ["Singapore", "Jurong", "Woodlands", "Tampines", "Bedok", "Ang Mo Kio", "Clementi"] } } },
+            DE: {
+                name: "Germany", states: {
+                    BY: { name: "Bavaria", cities: ["Munich", "Nuremberg", "Augsburg", "Regensburg", "Ingolstadt", "Würzburg", "Erlangen", "Bamberg"] },
+                    NW: { name: "North Rhine-Westphalia", cities: ["Cologne", "Düsseldorf", "Dortmund", "Essen", "Duisburg", "Bochum", "Wuppertal", "Bonn", "Bielefeld", "Münster"] },
+                    BW: { name: "Baden-Württemberg", cities: ["Stuttgart", "Mannheim", "Karlsruhe", "Freiburg", "Heidelberg", "Heilbronn", "Ulm", "Pforzheim"] },
+                    BE: { name: "Berlin", cities: ["Berlin", "Mitte", "Charlottenburg", "Prenzlauer Berg", "Kreuzberg", "Schöneberg", "Friedrichshain"] },
+                }
+            },
+        };
+        const countryEl = document.getElementById("country");
+        const stateEl = document.getElementById("state");
+        const cityEl = document.getElementById("city");
+        const selectedCountry = "{{ address.country }}";
+        const selectedState = "{{ address.state }}";
+        const selectedCity = "{{ address.city }}";
+     
+        function loadCountries() {
+            countryEl.innerHTML = '<option value="">-- Select Country --</option>';
+            for (let code in GEO_DATA) {
+                const opt = document.createElement("option");
+                opt.value = GEO_DATA[code].name;
+                opt.textContent = GEO_DATA[code].name;
+                if (GEO_DATA[code].name === selectedCountry) opt.selected = true;
+                countryEl.appendChild(opt);
+            }
+        }
+        
+        function onCountryChange() {
+            stateEl.innerHTML = '';
+            cityEl.innerHTML = '';
+            const country = Object.values(GEO_DATA)
+                .find(c => c.name === countryEl.value);
+            if (!country) return;
+            for (let code in country.states) {
+                const opt = document.createElement("option");
+                opt.value = country.states[code].name;
+                opt.textContent = country.states[code].name;
+                if (opt.value === selectedState) opt.selected = true;
+                stateEl.appendChild(opt);
+            }
+            onStateChange();
+        }
+       
+        function onStateChange() {
+            cityEl.innerHTML = '';
+            const country = Object.values(GEO_DATA)
+                .find(c => c.name === countryEl.value);
+            if (!country) return;
+            const state = Object.values(country.states)
+                .find(s => s.name === stateEl.value);
+            if (!state) return;
+            state.cities.forEach(city => {
+                const opt = document.createElement("option");
+                opt.value = city;
+                opt.textContent = city;
+                if (city === selectedCity) opt.selected = true;
+                cityEl.appendChild(opt);
+            });
+        }
+     
+        loadCountries();
+        onCountryChange();
+    </script>
+</body>
+</html>
+<!-- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>LogiFlow | Update Address</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+   <style>
+       .form-container { max-width: 500px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; font-family: sans-serif; }
+       .form-group { margin-bottom: 15px; }
+       .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+       .form-group select, .form-group input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+       .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+       .btn-save { background: #28a745; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; }
+       .btn-cancel { background: #6c757d; color: white; text-decoration: none; padding: 10px 20px; border-radius: 4px; }
+       .loading-text { font-size: 0.8em; color: #666; }
+       .alert{
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            font-weight: bold;
+            text-align: center;
+         }
+         .alert-danger{
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+         }
+         .alert-success{
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+         }
+         .alert-warning{
+            color: #856404;
+            background-color: #fff3cd;
+            border-color: #ffeeba;
+         }
+   </style>
+</head>
+<body>
+<div class="form-container">
+    {% with messages=get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category,message in messages %}
+        <div class="alert alert-{{category}}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+   <h2>Update Address</h2>
+   <form action="{{ url_for('customer.update_address', id=address.id) }}" method="POST">
+       <div class="form-group">
+           <label>Address Label</label>
+           <input type="text" name="label" value="{{ address.label }}" required>
+       </div>
+       <div class="form-group">
+           <label>Street</label>
+           <input type="text" name="street" value="{{ address.street }}" required>
+       </div>
+       <div class="form-group">
+           <label>Country</label>
+           <select id="country-select" name="country" onchange="loadStates()" required>
+               <option value="{{ address.country }}" selected>{{ address.country }}</option>
+               </select>
+       </div>
+       <div class="form-group">
+        <label class="field-label">State</label>
+        <select name="state" class="form-control" required>
+         <option value="" disabled>--Select State--</option>
+         {% for state in states %}
+         <option value="{{ state }}">{{ state }}</option>
+         {% endfor %}
+        </select>
+    </div>
+       <div class="form-group">
+           <label>City</label>
+           <input type="text" name="city" value="{{ address.city }}" required>
+       </div>
+       <div class="form-group">
+           <label>Postal Code</label>
+           <input type="text" name="postal_code" value="{{ address.postal_code }}" required>
+       </div>
+       <div class="form-group">
+           <label>
+               <input type="checkbox" name="is_default" {% if address.is_default %}checked{% endif %}>
+               Set as Default Address
+           </label>
+       </div>
+       <div class="btn-group">
+           <button type="submit" class="btn-save" >Update Address</button>
+           <a href="{{ url_for('customer.addresses') }}" class="btn-cancel">Cancel</a>
+       </div>
+   </form>
+</div>
+<script>
+   // 1. Fetch all countries and add them to the dropdown
+   function loadCountries() {
+       const countrySelect = document.getElementById("country-select");
+       fetch("https://countriesnow.space/api/v0.1/countries/positions")
+           .then(response => response.json())
+           .then(data => {
+               data.data.forEach(item => {
+                   // Don't duplicate the currently selected country
+                   if(item.name !== "{{ address.country }}") {
+                       let option = document.createElement("option");
+                       option.value = item.name;
+                       option.text = item.name;
+                       countrySelect.add(option);
+                   }
+               });
+           })
+           .catch(err => console.error("Error loading countries:", err));
+   }
+   // 2. Fetch states whenever country is changed
+   function loadStates() {
+       const countryName = document.getElementById("country-select").value;
+       const stateSelect = document.getElementById("state-select");
+       stateSelect.innerHTML = '<option value="">Loading States...</option>';
+       fetch("https://countriesnow.space/api/v0.1/countries/states", {
+           method: "POST",
+           headers: { "Content-Type": "application/json" },
+           body: JSON.stringify({ country: countryName })
+       })
+       .then(response => response.json())
+       .then(data => {
+           stateSelect.innerHTML = '<option value="">-- Select State --</option>';
+           if (data.data && data.data.states) {
+               data.data.states.forEach(state => {
+                   let option = document.createElement("option");
+                   option.value = state.name;
+                   option.text = state.name;
+                   // If we just loaded the page, keep the saved state selected
+                   if(state.name === "{{ address.state }}") {
+                       option.selected = true;
+                   }
+                   stateSelect.add(option);
+               });
+           }
+       })
+       .catch(err => {
+           stateSelect.innerHTML = '<option value="">Not Available</option>';
+           console.error("Error loading states:", err);
+       });
+   }
+   // Initialize on load
+   window.onload = function() {
+       loadCountries();
+       // Trigger states load for the existing country so the dropdown isn't empty
+       loadStates(); 
+   };
+</script>
+</body>
+</html>
+ -->

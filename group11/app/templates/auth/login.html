@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login - LogiFlow</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        /* background: linear-gradient(120deg, #dfe9f3, #eef3f8); */
+        background: linear-gradient(to right, #1e3c72, #2a5298, #3aa0d8);
+    }
+   
+    .login-container {
+        width: 380px;
+        padding: 35px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        text-align: center;
+        animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+    h1 {
+        margin-bottom: 5px;
+        color: #1e3c72;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    p {
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 20px;
+    }
+    .form-group {
+        text-align: left;
+        margin-bottom: 15px;
+    }
+    label {
+        font-size: 18px;
+        font-weight: 600;
+        color: #374151;
+    }
+    input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        margin-top: 5px;
+        transition: 0.3s;
+    }
+    input:focus {
+        border-color: #2a5298;
+        box-shadow: 0 0 6px rgba(42,82,152,0.4);
+        outline: none;
+    }
+ 
+    .btn-login {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 25px;
+        background: linear-gradient(to right, #22c55e, #4ade80);
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .btn-login:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(34,197,94,0.5);
+    }
+ 
+    .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 15px;
+        font-size: 13px;
+    }
+    .footer-links a {
+        color: #2a5298;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .footer-links a:hover {
+        text-decoration: underline;
+    }
+
+    .back-btn {
+        margin-top: 15px;
+        display: inline-block;
+        font-size: 13px;
+        color: #374151;
+        text-decoration: none;
+    }
+    .back-btn:hover {
+        text-decoration: underline;
+    }
+   
+    .alert {
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    .alert-danger {
+        background: #fee2e2;
+        color: #7f1d1d;
+    }
+</style>
+</head>
+<body>
+<div class="login-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{category}}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    <h1>LOGIFLOW</h1>
+    <p>Please enter your details to sign in</p>
+    <form action="{{ url_for('auth.login') }}" method="POST">
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="e.g. customer@example.com" required>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn-login">Log In</button>
+    </form>
+    <div class="footer-links">
+        <a href="{{ url_for('auth.reset_request') }}">Forgot Password?</a>
+    </div>
+    <div class="footer-links">
+        <span>New to LogiFlow?</span>
+        <a href="{{ url_for('auth.register') }}">Create account</a>
+    </div>
+    <a href="{{ url_for('auth.home') }}" class="back-btn">← Back to Home</a>
+</div>
+</body>
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiFlow | Login</title>
+    <style>
+        *{
+            box-sizing:border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body{
+            background-color: #f4f7f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-card{
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+        .login-card h2{
+            margin-bottom: 10px;
+            color:#333;
+            /* text-align: center;
+            font-weight: 600; */
+        }
+        /* .login-card p{
+            color: #777;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        } */
+        .form-group{
+            margin-bottom:20px;
+            text-align: left;
+            /* width: 100%; */
+        }
+        .form-label{
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .form-group input{
+            width:100%;
+            padding:12px;
+            border:1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus{
+            border-color:#007bff;
+        }
+        .btn-login{
+            width: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn-login:hover{
+            background-color:#0056b3;
+        }
+        .footer-links{
+            margin-top:25px;
+            text-align:center;
+            font-size:0.85rem;
+        }
+        .footer-lins a{
+            color: #007bff;
+            text-decoration: none;
+        }
+        /* .footer-links a:hover{
+            text-decoration: underline;
+        } */
+        /* .divider{
+            margin:20px 0;
+            border-top: 1px solid #eee;
+        } */
+         .alert{
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            font-weight: bold;
+            text-align: center;
+         }
+         .alert-danger{
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+         }
+         .alert-success{
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+         }
+         .alert-warning{
+            color: #856404;
+            background-color: #fff3cd;
+            border-color: #ffeeba;
+         }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        {% with messages=get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category,message in messages %}
+        <div class="alert alert-{{category}}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <h2>LogiFlow</h2>
+        <p>Please enter your details to sign in.</p>
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="e.g. customer@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" style="width: 100%; display: block;" required>
+            </div>
+            <button type="submit" class="btn-login">Sign In</button>
+        </form>
+        <div class="divider"></div>
+        <div class="footer-links">
+            <a href="{{ url_for('auth.reset_request') }}">Forgot Password</a><br><br>
+            <span>New to LogiFlow?
+            <a href="{{ url_for('auth.register') }}" >Create an account</a></span>
+        </div>
+    </div>
+</body>
+</html> -->

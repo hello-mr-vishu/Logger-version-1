@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>LogiFlow | My Profile</title>
+   <style>
+       body {
+           font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+           margin: 0;
+           padding: 0;
+           background-color: #f8f9fc;
+           color: #333;
+       }
+       .navbar {
+           background: #ffffff;
+           height: 60px;
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           padding: 0 40px;
+           box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+           position: sticky;
+           top: 0;
+           z-index: 1000;
+       }
+
+       .logo {
+           font-weight: 800;
+           color: #4e73df;
+           font-size: 1.4rem;
+           letter-spacing: 1px;
+       }
+
+       .user-status {
+           display: flex;
+           align-items: center;
+           gap: 20px;
+       }
+
+       .role-badge {
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        border: 1px solid transparent;
+       }
+       .role-staff{
+        background: #eafaf1;
+        color: #27ae60;
+        border-color: #27ae60;
+       }
+       .role-customer{
+        background: #eef2ff;
+        color: #4e37df;
+        border-color: #4e73df;
+       }
+       .logout-btn {
+           color: #e74a3b;
+           text-decoration: none;
+           font-size: 0.9rem;
+           font-weight: 600;
+           transition: 0.2s;
+       }
+
+       .logout-btn:hover {
+           opacity: 0.7;
+       }
+       .main-container {
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           min-height: calc(100vh - 100px);
+           padding: 20px;
+       }
+       .profile-card {
+           background: white;
+           width: 100%;
+           max-width: 500px;
+           padding: 40px;
+           border-radius: 12px;
+           box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+           text-align: left;
+       }
+       .profile-card h2 {
+           margin: 0 0 10px 0;
+           color: #2e59d9;
+           font-size: 1.8rem;
+       }
+       .profile-card p.subtitle {
+           color: #858796;
+           margin-bottom: 30px;
+           font-size: 0.95rem;
+       }
+       .info-group {
+           margin-bottom: 20px;
+       }
+       .info-label {
+           display: block;
+           font-size: 0.75rem;
+           font-weight: 800;
+           color: #b7b9cc;
+           text-transform: uppercase;
+           margin-bottom: 5px;
+       }
+       .info-value {
+           font-size: 1.1rem;
+           color: #5a5c69;
+           font-weight: 500;
+       }
+       .btn-edit {
+           background-color: #4e73df;
+           color: white;
+           border: none;
+           width: 100%;
+           padding: 12px;
+           border-radius: 6px;
+           font-size: 1rem;
+           font-weight: 600;
+           cursor: pointer;
+           margin-top: 20px;
+           transition: 0.3s;
+       }
+       .btn-edit:hover {
+           background-color: #2e59d9;
+       }
+       .links-group {
+           margin-top: 15px;
+           text-align: center;
+           font-size: 0.85rem;
+       }
+       .links-group a {
+           color: #4e73df;
+           text-decoration: none;
+           margin: 0 5px;
+       }
+       .links-group a:hover {
+           text-decoration: underline;
+       }
+       .alert{
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            font-weight: bold;
+            text-align: center;
+         }
+         .alert-danger{
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+         }
+         .alert-success{
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+         }
+         .alert-warning{
+            color: #856404;
+            background-color: #fff3cd;
+            border-color: #ffeeba;
+         }
+   </style>
+</head>
+<body>
+   <nav class="navbar">
+    {% with messages=get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category,message in messages %}
+        <div class="alert alert-{{category}}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+       <div class="logo">LOGIFLOW</div>
+       <div class="user-status">
+           <div class="role-badge {{ 'role-staff' if session['role']=='staff' else 'role-customer'}}">
+               ● {{ session.get('role') }}
+           </div>
+           <a href="{{ url_for('auth.logout') }}" class="logout-btn">Sign Out</a>
+       </div>
+   </nav>
+   <div class="main-container">
+       <div class="profile-card">
+           <h2>My Profile</h2>
+           <p class="subtitle">Manage your personal information and preferences.</p>
+           <div class="info-group">
+               <span class="info-label">Email Address</span>
+               <div class="info-value">{{ user_email }}</div>
+           </div>
+           <div class="info-group">
+               <span class="info-label">Notification Preference</span>
+               <div class="info-value">Email & SMS</div>
+           </div>
+           <button class="btn-edit">Edit Profile Details</button>
+           <div class="links-group">
+               <a href="{{ url_for('customer.addresses') }}">Saved Addresses</a> | 
+               <a href="{{ url_for('auth.logout') }}">Sign Out</a>
+           </div>
+       </div>
+   </div>
+</body>
+</html>
+ 
+
+

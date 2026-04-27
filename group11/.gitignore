@@ -1,0 +1,10 @@
+*.pyc
+__pycache__
+__pycache__/
+app/__pycache__/
+app/auth/__pycache__/
+app/admin/__pycache__/
+app/customer/__pycache__/
+env/
+venv/
+# .env
