@@ -1,4 +1,4 @@
-## LogiFlow (Group 11)
+## LogiFlow 
 
 LogiFlow is a Flask web application that enables customers to create shipment requests, track packages, manage delivery addresses, and receive status notifications. Warehouse staff can coordinate pickups, assign carriers, update shipment status, and monitor operations.
 
